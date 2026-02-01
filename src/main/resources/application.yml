@@ -1,0 +1,32 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: giuaky_buithanhthien_3028
+  datasource:
+    url: "jdbc:mysql://localhost:3306/bookstore"
+    username: root
+    password: root
+  autoconfigure:
+    exclude:
+    - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+    show-sql: true
+  jackson:
+    mapper:
+      sort-properties-alphabetically: false
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            literal:client-id: ${GOOGLE_CLIENT_ID:}
+            literal:client-secret: ${GOOGLE_CLIENT_SECRET:}
+            scope:
+              - email
+              - profile

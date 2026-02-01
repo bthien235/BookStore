@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bookstore App</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+<div class="container">
+    <div class="p-5 mb-4 bg-light rounded-3 mt-4">
+        <div class="container-fluid py-5">
+            <h1 class="display-5 fw-bold">ỨNG DỤNG QUẢN LÝ SÁCH</h1>
+            <p class="col-md-8 fs-4">Chào mừng bạn đến với hệ thống quản lý sách HUTECH.</p>
+            <a class="btn btn-primary btn-lg" href="/books" role="button">Xem danh sách</a>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

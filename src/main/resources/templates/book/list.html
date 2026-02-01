@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Book List</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <nav class="navbar navbar-light">
+                <div class="container-fluid">
+                    <h2>My Book List</h2>
+                    <form class="d-flex" th:action="@{/books/search}" method="get">
+                        <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" name="keyword">
+                        <button class="btn btn-outline-success" type="submit">Search</button>
+                    </form>
+                </div>
+            </nav>
+        </div>
+    </div>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Price</th>
+            <th>Category</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="book : ${books}">
+            <td th:text="${book.id}"></td>
+            <td th:text="${book.title}"></td>
+            <td th:text="${book.author}"></td>
+            <td th:text="${book.price}"></td>
+            <td th:text="${book.category.name}"></td>
+            <td>
+                <a class="btn btn-primary btn-sm" th:href="@{/books/edit/{id}(id=${book.id})}">Edit</a>
+                <a class="btn btn-danger btn-sm" th:href="@{/books/delete/{id}(id=${book.id})}"
+                   onclick="return confirm('Are you sure you want to delete this book?')">Delete</a>
+                <form th:action="@{/books/add-to-cart}" method="post" class="d-inline">
+                    <input type="hidden" name="id" th:value="${book.id}">
+                    <input type="hidden" name="name" th:value="${book.title}">
+                    <input type="hidden" name="price" th:value="${book.price}">
+                    <button type="submit" class="btn btn-success btn-sm"
+                            onclick="return confirm('Are you sure you want to add this book to cart?')">
+                        Add to cart
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <!-- Pagination -->
+    <nav aria-label="Page navigation" th:if="${totalPages > 0}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:classappend="${currentPage == i} ? 'active'">
+                <a class="page-link" th:href="@{/books(pageNo=${i})}" th:text="${i + 1}"></a>
+            </li>
+        </ul>
+    </nav>
+</div>
+<th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>
