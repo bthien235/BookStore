@@ -16,6 +16,10 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
+      jakarta:
+        persistence:
+          validation:
+            mode: none
     show-sql: true
   jackson:
     mapper:
