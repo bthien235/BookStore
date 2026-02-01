@@ -10,9 +10,9 @@ import lombok.*;
 import org.hibernate.Hibernate;
 import org.hibernate.validator.constraints.Length;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -30,29 +30,39 @@ public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-@Column(name = "username", length = 50, unique = true)
-@NotBlank(message = "Username is required")
-@Size(min = 1, max = 50, message = "Username must be between 1 and 50 characters")
-@ValidUsername
-private String username;
+    @Column(name = "username", length = 50, unique = true)
+    @NotBlank(message = "Username is required")
+    @Size(min = 1, max = 50, message = "Username must be between 1 and 50 characters")
+    @ValidUsername
+    private String username;
     @Column(name = "password", length = 250)
     @NotBlank(message = "Password is required")
     private String password;
     @Column(name = "email", length = 50, unique = true)
     @NotBlank(message = "Email is required")
-    @Size(min = 1, max = 50
-    ,message="Email must be between 1 and 50characters")@Email private String email;
+    @Size(min = 1, max = 50, message = "Email must be between 1 and 50characters")
+    @Email
+    private String email;
     @Column(name = "phone", length = 10, unique = true)
-    @Length(min = 10, max = 10
-    ,message="Phone must be 10characters")@Pattern(regexp="^[0-9]*$",message="Phone must be number")private String phone;
+    @Length(min = 10, max = 10, message = "Phone must be 10characters")
+    @Pattern(regexp = "^[0-9]*$", message = "Phone must be number")
+    private String phone;
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     @ToString.Exclude
     @Builder.Default
     private Set<Invoice> invoices = new HashSet<>();
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "user_role", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
+    @Builder.Default
+    private Set<Role> roles = new HashSet<>();
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.emptyList();
+        Set<Role> userRoles = this.getRoles();
+        return userRoles.stream()
+                .map(role -> new SimpleGrantedAuthority(role.getName()))
+                .toList();
     }
 
     @Override

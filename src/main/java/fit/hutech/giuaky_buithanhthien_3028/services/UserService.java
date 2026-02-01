@@ -2,6 +2,7 @@ package fit.hutech.giuaky_buithanhthien_3028.services;
 
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IUserRepository;
+import fit.hutech.giuaky_buithanhthien_3028.repositories.IRoleRepository;
 
 import java.util.Optional;
 
@@ -21,12 +22,23 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService implements UserDetailsService {
     @Autowired
     private IUserRepository userRepository;
+    @Autowired
+    private IRoleRepository roleRepository;
 
     @Transactional(isolation = Isolation.SERIALIZABLE, rollbackFor = { Exception.class, Throwable.class })
     public void save(@NotNull User user) {
         user.setPassword(new BCryptPasswordEncoder()
                 .encode(user.getPassword()));
         userRepository.save(user);
+    }
+
+    // Gán role mặc định USER cho user mới
+    @Transactional(isolation = Isolation.SERIALIZABLE, rollbackFor = { Exception.class, Throwable.class })
+    public void setDefaultRole(String username) {
+        userRepository.findByUsername(username).ifPresent(user -> {
+            user.getRoles().add(roleRepository.findRoleById(fit.hutech.giuaky_buithanhthien_3028.constants.Role.USER.value));
+            userRepository.save(user);
+        });
     }
 
     public Optional<User> findByUsername(String username) {
@@ -39,6 +51,7 @@ public class UserService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     }
 
+    // Lưu user từ OAuth2 và gán role mặc định
     @Transactional(isolation = Isolation.SERIALIZABLE, rollbackFor = { Exception.class, Throwable.class })
     public void saveOauthUser(String email, String name) {
         Optional<User> existingUser = userRepository.findByUsername(email);
@@ -47,6 +60,7 @@ public class UserService implements UserDetailsService {
             user.setUsername(email);
             user.setEmail(email);
             user.setPassword(new BCryptPasswordEncoder().encode("oauth2user"));
+            user.getRoles().add(roleRepository.findRoleById(fit.hutech.giuaky_buithanhthien_3028.constants.Role.USER.value));
             userRepository.save(user);
             log.info("Created new OAuth2 user: {}", email);
         }
