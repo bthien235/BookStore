@@ -6,14 +6,18 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.core.user.OAuth2User; // Import quan trọng
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -79,19 +83,29 @@ public class SecurityConfig {
                     .userService(oAuthService) // Sử dụng OAuthService đã sửa import
                 )
                 .successHandler((request, response, authentication) -> {
-                    // SỬA LỖI Ở ĐÂY: Ép kiểu về OAuth2User thay vì DefaultOidcUser
                     var oauthUser = (OAuth2User) authentication.getPrincipal();
                     
-                    // Lấy email và name an toàn hơn
                     String email = oauthUser.getAttribute("email");
                     String name = oauthUser.getAttribute("name");
                     
-                    // Xử lý trường hợp nếu name null thì lấy login (thường gặp ở GitHub)
                     if(name == null) {
                          name = oauthUser.getAttribute("login");
                     }
                     
+                    // Lưu user OAuth2 vào database
                     userService.saveOauthUser(email, name);
+                    
+                    // Load user từ database với đầy đủ authorities
+                    UserDetails dbUser = userService.loadUserByUsername(email);
+                    
+                    // Tạo authentication mới với authorities từ database
+                    Authentication newAuth = new UsernamePasswordAuthenticationToken(
+                        dbUser, 
+                        null, 
+                        dbUser.getAuthorities()
+                    );
+                    SecurityContextHolder.getContext().setAuthentication(newAuth);
+                    
                     response.sendRedirect("/");
                 })
                 .permitAll()
