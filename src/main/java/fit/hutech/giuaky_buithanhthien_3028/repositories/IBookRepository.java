@@ -4,10 +4,10 @@ import fit.hutech.giuaky_buithanhthien_3028.entities.Book;
 
 import java.util.List;
 
-
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.stereotype.Repository;
 
@@ -23,4 +23,7 @@ public interface IBookRepository extends
                 Sort.by(sortBy)))
                 .getContent();
     }
+
+    @Query("SELECT b FROM Book b WHERE b.title LIKE %:keyword% OR b.author LIKE %:keyword%")
+    List<Book> searchBook(String keyword);
 }

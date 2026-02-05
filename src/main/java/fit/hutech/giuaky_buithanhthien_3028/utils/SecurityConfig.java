@@ -58,6 +58,10 @@ public class SecurityConfig {
                 .requestMatchers("/books", "/cart", "/cart/**")
                 .hasAnyAuthority("ADMIN", "USER")
                 .requestMatchers("/api/**")
+
+                //test api
+                // .permitAll()
+
                 .hasAnyAuthority("ADMIN", "USER")
                 .anyRequest().authenticated()
             )

@@ -22,10 +22,10 @@ public class Category {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
-@Column(name = "name", length = 50, nullable = false)
-@Size(min = 1, max = 50, message = "Name must be between 1 and 50 characters")
-@NotBlank(message = "Name must not be blank")
-private String name;
+    @Column(name = "name", length = 50, nullable = false)
+    @Size(min = 1, max = 50, message = "Name must be between 1 and 50 characters")
+    @NotBlank(message = "Name must not be blank")
+    private String name;
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
     @ToString.Exclude
     @Builder.Default
