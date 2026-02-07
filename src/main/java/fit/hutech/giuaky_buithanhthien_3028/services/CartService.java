@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Date;
 import java.util.Optional;
 @Service
@@ -42,9 +44,13 @@ public class CartService {
                 .sum();
     }
     public double getSumPrice(@NotNull HttpSession session) {
-        return getCart(session).getCartItems().stream()
+        double sum = getCart(session).getCartItems().stream()
                 .mapToDouble(item -> item.getPrice() * item.getQuantity())
                 .sum();
+        // VND - Làm tròn 0 chữ số thập phân
+        return BigDecimal.valueOf(sum)
+                .setScale(0, RoundingMode.HALF_UP)
+                .doubleValue();
     }
     public void saveCart(@NotNull HttpSession session) {
         var cart = getCart(session);

@@ -42,7 +42,7 @@ public class CartController {
             @PathVariable int quantity) {
         var cart = cartService.getCart(session);
         cart.updateItems(id, quantity);
-        return "book/cart";
+        return "redirect:/cart";
     }
 
     @GetMapping("/clearCart")
