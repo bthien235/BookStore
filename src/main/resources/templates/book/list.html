@@ -43,7 +43,7 @@
             <td th:text="${book.id}"></td>
             <td th:text="${book.title}"></td>
             <td th:text="${book.author}"></td>
-            <td th:text="${book.price}"></td>
+            <td th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
             <td th:text="${book.category.name}"></td>
             <td colspan="2">
                 <a class="btn btn-primary"

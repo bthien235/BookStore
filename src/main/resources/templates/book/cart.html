@@ -41,7 +41,7 @@
         </table>
         <div class="row">
             <div class="col-md-12">
-                <h3>Tổng tiền: <span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span></h3>
+                <h3>Total: <span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span></h3>
             </div>
             <div class="col-md-12 text-center">
                 <a class="btn btn-success" th:href="@{/cart/checkout}">Checkout</a>
