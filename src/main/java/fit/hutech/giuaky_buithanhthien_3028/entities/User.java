@@ -1,5 +1,7 @@
 package fit.hutech.giuaky_buithanhthien_3028.entities;
 
+import fit.hutech.giuaky_buithanhthien_3028.validators.annotations.ValidEmail;
+import fit.hutech.giuaky_buithanhthien_3028.validators.annotations.ValidPhone;
 import fit.hutech.giuaky_buithanhthien_3028.validators.annotations.ValidUsername;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -42,10 +44,12 @@ public class User implements UserDetails {
     @NotBlank(message = "Email is required")
     @Size(min = 1, max = 50, message = "Email must be between 1 and 50characters")
     @Email
+    @ValidEmail
     private String email;
     @Column(name = "phone", length = 10, unique = true)
     @Length(min = 10, max = 10, message = "Phone must be 10characters")
     @Pattern(regexp = "^[0-9]*$", message = "Phone must be number")
+    @ValidPhone
     private String phone;
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     @ToString.Exclude

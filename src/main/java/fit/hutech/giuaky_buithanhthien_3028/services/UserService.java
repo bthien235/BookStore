@@ -27,19 +27,6 @@ public class UserService implements UserDetailsService {
 
     @Transactional(isolation = Isolation.SERIALIZABLE, rollbackFor = { Exception.class, Throwable.class })
     public void save(@NotNull User user) {
-
-        if (userRepository.existsByUsername(user.getUsername())) {
-            throw new RuntimeException("Username đã tồn tại");
-        }
-
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException("Email đã tồn tại");
-        }
-
-        if (userRepository.existsByPhone(user.getPhone())) {
-            throw new RuntimeException("Số điện thoại đã tồn tại");
-        }
-
         user.setPassword(new BCryptPasswordEncoder()
                 .encode(user.getPassword()));
 
