@@ -27,8 +27,22 @@ public class UserService implements UserDetailsService {
 
     @Transactional(isolation = Isolation.SERIALIZABLE, rollbackFor = { Exception.class, Throwable.class })
     public void save(@NotNull User user) {
+
+        if (userRepository.existsByUsername(user.getUsername())) {
+            throw new RuntimeException("Username đã tồn tại");
+        }
+
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new RuntimeException("Email đã tồn tại");
+        }
+
+        if (userRepository.existsByPhone(user.getPhone())) {
+            throw new RuntimeException("Số điện thoại đã tồn tại");
+        }
+
         user.setPassword(new BCryptPasswordEncoder()
                 .encode(user.getPassword()));
+
         userRepository.save(user);
     }
 
@@ -36,7 +50,8 @@ public class UserService implements UserDetailsService {
     @Transactional(isolation = Isolation.SERIALIZABLE, rollbackFor = { Exception.class, Throwable.class })
     public void setDefaultRole(String username) {
         userRepository.findByUsername(username).ifPresent(user -> {
-            user.getRoles().add(roleRepository.findRoleById(fit.hutech.giuaky_buithanhthien_3028.constants.Role.USER.value));
+            user.getRoles()
+                    .add(roleRepository.findRoleById(fit.hutech.giuaky_buithanhthien_3028.constants.Role.USER.value));
             userRepository.save(user);
         });
     }
@@ -60,7 +75,8 @@ public class UserService implements UserDetailsService {
             user.setUsername(email);
             user.setEmail(email);
             user.setPassword(new BCryptPasswordEncoder().encode("oauth2user"));
-            user.getRoles().add(roleRepository.findRoleById(fit.hutech.giuaky_buithanhthien_3028.constants.Role.USER.value));
+            user.getRoles()
+                    .add(roleRepository.findRoleById(fit.hutech.giuaky_buithanhthien_3028.constants.Role.USER.value));
             userRepository.save(user);
             log.info("Created new OAuth2 user: {}", email);
         }

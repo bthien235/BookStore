@@ -32,7 +32,8 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public String register(@Valid @ModelAttribute("user") User user,
+    public String register(
+            @Valid @ModelAttribute("user") User user,
             @NotNull BindingResult bindingResult,
             Model model) {
         if (bindingResult.hasErrors()) {
@@ -43,8 +44,14 @@ public class UserController {
             model.addAttribute("errors", errors);
             return "user/register";
         }
-        userService.save(user);
-        userService.setDefaultRole(user.getUsername());
+        try {
+            userService.save(user);
+            userService.setDefaultRole(user.getUsername());
+        } catch (RuntimeException e) {
+            model.addAttribute("error", e.getMessage());
+            return "user/register";
+        }
         return "redirect:/login";
     }
+
 }
