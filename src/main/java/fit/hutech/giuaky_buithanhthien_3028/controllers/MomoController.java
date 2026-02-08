@@ -58,8 +58,8 @@ public class MomoController {
         // Xử lý kết quả thanh toán
         momoService.processPaymentCallback(orderId, resultCode, message);
         
-        // Redirect về trang chủ
-        response.sendRedirect("/");
+        // Redirect về trang chi tiết đơn hàng
+        response.sendRedirect("/orders/" + orderId);
     }
     
     @ExceptionHandler(Exception.class)
