@@ -28,7 +28,7 @@ public class BookController {
         public String showAllBooks(
                         @NotNull Model model,
                         @RequestParam(defaultValue = "0") Integer pageNo,
-                        @RequestParam(defaultValue = "20") Integer pageSize,
+                        @RequestParam(defaultValue = "10") Integer pageSize,
                         @RequestParam(defaultValue = "id") String sortBy) {
                 model.addAttribute("books", bookService.getAllBooks(pageNo,
                                 pageSize, sortBy));
@@ -36,7 +36,7 @@ public class BookController {
                 model.addAttribute("categories",
                                 categoryService.getAllCategories());
                 model.addAttribute("totalPages",
-                                bookService.getAllBooks(pageNo, pageSize, sortBy).size() / pageSize);
+                                (int) Math.ceil((double) bookService.getTotalBooks() / pageSize));
                 return "book/list";
         }
 

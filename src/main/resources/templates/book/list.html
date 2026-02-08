@@ -68,13 +68,22 @@
         </tbody>
     </table>
 </div>
-<nav aria-label="Page navigation example">
-    <ul class="pagination justify-content-center pagination-sm"
-        th:each="i : ${#numbers.sequence(0, totalPages)}">
-        <li class="page-item" th:classappend="${currentPage == i} ? 'active'">
-            <a class="page-link" th:href="@{/books(pageNo=${i})}" th:text="${i}"></a>
+<nav aria-label="Page navigation" th:if="${totalPages > 1}">
+    <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+            <a class="page-link" th:href="@{/books(pageNo=${currentPage - 1})}" tabindex="-1">Trang trước</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+            th:classappend="${currentPage == i} ? 'active'">
+            <a class="page-link" th:href="@{/books(pageNo=${i})}" th:text="${i + 1}"></a>
+        </li>
+        <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+            <a class="page-link" th:href="@{/books(pageNo=${currentPage + 1})}">Trang sau</a>
         </li>
     </ul>
+    <div class="text-center mt-2">
+        <span class="text-muted">Trang <span th:text="${currentPage + 1}"></span> / <span th:text="${totalPages}"></span></span>
+    </div>
 </nav>
 <th:block th:replace="~{layout::footer}"></th:block>
 </body>

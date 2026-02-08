@@ -49,4 +49,8 @@ public class BookService {
     public List<Book> searchBook(String keyword) {
         return bookRepository.searchBook(keyword);
     }
+
+    public long getTotalBooks() {
+        return bookRepository.count();
+    }
 }
