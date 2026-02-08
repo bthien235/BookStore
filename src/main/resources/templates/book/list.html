@@ -68,19 +68,21 @@
         </tbody>
     </table>
 </div>
-<nav aria-label="Page navigation" th:if="${totalPages > 1}">
-    <ul class="pagination justify-content-center">
-        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
-            <a class="page-link" th:href="@{/books(pageNo=${currentPage - 1})}" tabindex="-1">Trang trước</a>
-        </li>
-        <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
-            th:classappend="${currentPage == i} ? 'active'">
-            <a class="page-link" th:href="@{/books(pageNo=${i})}" th:text="${i + 1}"></a>
-        </li>
-        <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
-            <a class="page-link" th:href="@{/books(pageNo=${currentPage + 1})}">Trang sau</a>
-        </li>
-    </ul>
+<nav aria-label="Page navigation" th:if="${totalPages > 1}" style="margin-top: 20px;">
+    <div class="d-flex justify-content-center">
+        <ul class="pagination" style="display: flex; flex-direction: row; list-style: none; padding: 0; margin: 0;">
+            <li class="page-item" style="display: inline-block;" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link" th:href="@{/books(pageNo=${currentPage - 1})}" tabindex="-1">&laquo; Trước</a>
+            </li>
+            <li class="page-item" style="display: inline-block;" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:classappend="${currentPage == i} ? 'active'">
+                <a class="page-link" th:href="@{/books(pageNo=${i})}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" style="display: inline-block;" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link" th:href="@{/books(pageNo=${currentPage + 1})}">Sau &raquo;</a>
+            </li>
+        </ul>
+    </div>
     <div class="text-center mt-2">
         <span class="text-muted">Trang <span th:text="${currentPage + 1}"></span> / <span th:text="${totalPages}"></span></span>
     </div>
