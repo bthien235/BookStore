@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết đơn hàng</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+    <style>
+        .status-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        .status-pending {
+            background-color: #ffc107;
+            color: #000;
+        }
+        .status-paid {
+            background-color: #28a745;
+            color: #fff;
+        }
+        .status-failed {
+            background-color: #dc3545;
+            color: #fff;
+        }
+        .order-info-card {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .order-id {
+            font-family: monospace;
+            background-color: #e9ecef;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <div class="container mt-5">
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h2><i class="fas fa-file-invoice"></i> Chi tiết đơn hàng</h2>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="/orders" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Thông tin đơn hàng -->
+                <div class="order-info-card">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><i class="fas fa-hashtag"></i> <strong>Mã đơn hàng:</strong></p>
+                            <p class="order-id" th:text="${invoice.id}"></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><i class="fas fa-calendar"></i> <strong>Ngày đặt:</strong></p>
+                            <p th:text="${#dates.format(invoice.invoiceDate, 'dd/MM/yyyy HH:mm')}"></p>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <p><i class="fas fa-credit-card"></i> <strong>Phương thức thanh toán:</strong></p>
+                            <p>
+                                <span th:if="${invoice.paymentMethod == 'MOMO'}" class="text-primary">
+                                    <i class="fas fa-mobile-alt"></i> Ví MoMo
+                                </span>
+                                <span th:if="${invoice.paymentMethod == 'CASH'}" class="text-success">
+                                    <i class="fas fa-money-bill-wave"></i> Tiền mặt
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><i class="fas fa-info-circle"></i> <strong>Trạng thái:</strong></p>
+                            <p>
+                                <span th:class="'status-badge ' + 
+                                    ${invoice.paymentStatus == 'PAID' ? 'status-paid' : 
+                                      invoice.paymentStatus == 'FAILED' ? 'status-failed' : 'status-pending'}"
+                                    th:text="${invoice.paymentStatus == 'PAID' ? 'Đã thanh toán' : 
+                                              invoice.paymentStatus == 'FAILED' ? 'Thất bại' : 'Chờ thanh toán'}">
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Danh sách sản phẩm -->
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="fas fa-shopping-basket"></i> Sản phẩm đã mua</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-book"></i> Sách</th>
+                                    <th><i class="fas fa-sort-numeric-up"></i> Số lượng</th>
+                                    <th><i class="fas fa-tag"></i> Đơn giá</th>
+                                    <th><i class="fas fa-calculator"></i> Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${invoice.itemInvoices}">
+                                    <td th:text="${item.book != null ? item.book.title : 'N/A'}"></td>
+                                    <td th:text="${item.quantity}"></td>
+                                    <td th:text="${#numbers.formatDecimal(item.book != null ? item.book.price : 0, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                                    <td class="text-danger fw-bold" 
+                                        th:text="${#numbers.formatDecimal(item.book != null ? item.book.price * item.quantity : 0, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <!-- Tóm tắt thanh toán -->
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-receipt"></i> Tóm tắt</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tổng sản phẩm:</span>
+                            <span th:text="${#lists.size(invoice.itemInvoices)}"></span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <h5>Tổng cộng:</h5>
+                            <h5 class="text-danger" th:text="${#numbers.formatDecimal(invoice.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></h5>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hỗ trợ -->
+                <div class="card mt-3">
+                    <div class="card-body text-center">
+                        <i class="fas fa-headset fa-3x text-primary mb-3"></i>
+                        <h5>Cần hỗ trợ?</h5>
+                        <p class="text-muted">Liên hệ với chúng tôi nếu bạn cần giúp đỡ</p>
+                        <a href="mailto:support@hutech.edu.vn" class="btn btn-outline-primary">
+                            <i class="fas fa-envelope"></i> Liên hệ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+
+</html>

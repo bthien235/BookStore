@@ -6,8 +6,9 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initialscale=1.0">
     <title>My App</title>
-    <link th:fragment="link-css" rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+<link th:fragment="link-css" rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
     <link th:fragment="custom-css" rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 
 <body class="d-flex flex-column h-100">
@@ -42,7 +43,12 @@
                         </li>
                         <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
                             <a class="nav-link" href="/cart">
-                                Cart
+                                <i class="fas fa-shopping-cart"></i> Cart
+                            </a>
+                        </li>
+                        <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
+                            <a class="nav-link" href="/orders">
+                                <i class="fas fa-history"></i> Order History
                             </a>
                         </li>
                         <li sec:authorize="isAuthenticated()">

@@ -50,18 +50,17 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(@NotNull HttpSecurity http) throws Exception {
         return http
+            .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/css/**", "/js/**", "/", "/oauth/**", "/register", "/error")
+                .requestMatchers("/css/**", "/js/**", "/", "/oauth/**", "/register", "/error", "/books/search")
+                .permitAll()
+                .requestMatchers("/api/momo/**")
                 .permitAll()
                 .requestMatchers("/books/edit/**", "/books/add", "/books/delete")
                 .hasAnyAuthority("ADMIN")
-                .requestMatchers("/books", "/cart", "/cart/**")
+                .requestMatchers("/books", "/books/**", "/cart", "/cart/**", "/orders", "/orders/**")
                 .hasAnyAuthority("ADMIN", "USER")
                 .requestMatchers("/api/**")
-
-                //test api
-                // .permitAll()
-
                 .hasAnyAuthority("ADMIN", "USER")
                 .anyRequest().authenticated()
             )
@@ -126,9 +125,6 @@ public class SecurityConfig {
             .sessionManagement(sessionManagement -> sessionManagement
                 .maximumSessions(1)
                 .expiredUrl("/login")
-            )
-            .httpBasic(httpBasic -> httpBasic
-                .realmName("hutech")
             )
             .build();
     }

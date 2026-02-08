@@ -97,4 +97,15 @@ public class BookController {
                 bookService.deleteBookById(id);
                 return "redirect:/books";
         }
+
+        @GetMapping("/search")
+        public String searchBooks(
+                        @RequestParam String keyword,
+                        @NotNull Model model) {
+                model.addAttribute("books", bookService.searchBook(keyword));
+                model.addAttribute("categories", categoryService.getAllCategories());
+                model.addAttribute("currentPage", 0);
+                model.addAttribute("totalPages", 1);
+                return "book/list";
+        }
 }

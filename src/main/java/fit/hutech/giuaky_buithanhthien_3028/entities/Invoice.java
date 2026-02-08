@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -19,15 +20,31 @@ import java.util.Objects;
 @Table(name = "invoices")
 public class Invoice {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id;
+    @Column(name = "id", length = 36)
+    private String id;
+    
+    @PrePersist
+    public void prePersist() {
+        if (id == null) {
+            id = UUID.randomUUID().toString();
+        }
+    }
+    
     @Column(name = "invoice_date")
     @Builder.Default
     private Date invoiceDate = new Date();
+    
     @Column(name = "total")
     @Positive(message = "Total must be positive")
     private Double price;
+    
+    @Column(name = "payment_status")
+    @Builder.Default
+    private String paymentStatus = "PENDING";
+    
+    @Column(name = "payment_method")
+    private String paymentMethod;
+    
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL)
     @ToString.Exclude
     @Builder.Default

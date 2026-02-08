@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Thanh toán</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+    <style>
+        .payment-method {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .payment-method:hover {
+            border-color: #007bff;
+            background-color: #f8f9fa;
+        }
+        .payment-method.selected {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        .payment-method input[type="radio"] {
+            display: none;
+        }
+        .payment-icon {
+            font-size: 2.5rem;
+            margin-right: 20px;
+            color: #007bff;
+        }
+        .payment-method.selected .payment-icon {
+            color: #28a745;
+        }
+    </style>
+</head>
+
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-8">
+                <h2><i class="fas fa-credit-card"></i> Chọn phương thức thanh toán</h2>
+                <form th:action="@{/cart/checkout}" method="post" id="checkoutForm">
+                    <div class="payment-methods mt-4">
+                        <label class="payment-method" onclick="selectPayment(this, 'CASH')">
+                            <input type="radio" name="paymentMethod" value="CASH" required>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-money-bill-wave payment-icon"></i>
+                                <div>
+                                    <h5 class="mb-1">Tiền mặt</h5>
+                                    <p class="mb-0 text-muted">Thanh toán khi nhận hàng</p>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <label class="payment-method" onclick="selectPayment(this, 'MOMO')">
+                            <input type="radio" name="paymentMethod" value="MOMO">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-mobile-alt payment-icon"></i>
+                                <div>
+                                    <h5 class="mb-1">Ví MoMo</h5>
+                                    <p class="mb-0 text-muted">Thanh toán qua ví điện tử MoMo</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check-circle"></i> Xác nhận thanh toán
+                        </button>
+                        <a th:href="@{/cart}" class="btn btn-secondary btn-lg ms-2">
+                            <i class="fas fa-arrow-left"></i> Quay lại giỏ hàng
+                        </a>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-receipt"></i> Tóm tắt đơn hàng</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="item : ${cart.cartItems}" class="mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span th:text="${item.getBookName() + ' x' + item.getQuantity()}"></span>
+                                <span th:text="${#numbers.formatDecimal(item.getPrice() * item.getQuantity(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <h5>Tổng cộng:</h5>
+                            <h5 class="text-danger" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <th:block th:replace="~{layout::footer}"></th:block>
+    
+    <script>
+        function selectPayment(element, method) {
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            element.querySelector('input[type="radio"]').checked = true;
+        }
+    </script>
+</body>
+
+</html>

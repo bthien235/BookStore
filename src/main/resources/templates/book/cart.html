@@ -3,23 +3,24 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Cart</title>
+    <title><i class="fas fa-shopping-cart"></i> Giỏ hàng</title>
     <th:block th:replace="~{layout::link-css}"></th:block>
     <th:block th:replace="~{layout::custom-css}"></th:block>
 </head>
 
 <body>
     <th:block th:replace="~{layout::header}"></th:block>
-    <div class="container" th:if="${not #lists.isEmpty(cart.cartItems)}">
-        <table class="table">
-            <thead>
+    <div class="container mt-4" th:if="${not #lists.isEmpty(cart.cartItems)}">
+        <h2 class="mb-4"><i class="fas fa-shopping-cart"></i> Giỏ hàng của bạn</h2>
+        <table class="table table-striped">
+            <thead class="table-dark">
                 <tr>
-                    <th scope="col">Book ID</th>
-                    <th scope="col">Book Name</th>
-                    <th scope="col">Quantity</th>
-                    <th scope="col">Price</th>
-                    <th scope="col">Total</th>
-                    <th scope="col">Action</th>
+                    <th scope="col"><i class="fas fa-hashtag"></i> Mã sách</th>
+                    <th scope="col"><i class="fas fa-book"></i> Tên sách</th>
+                    <th scope="col"><i class="fas fa-sort-numeric-up"></i> Số lượng</th>
+                    <th scope="col"><i class="fas fa-tag"></i> Đơn giá</th>
+                    <th scope="col"><i class="fas fa-calculator"></i> Thành tiền</th>
+                    <th scope="col"><i class="fas fa-cog"></i> Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -28,33 +29,45 @@
                     <td th:text="${item.getBookName()}"></td>
                     <td>
                         <input type="number" min="1" th:value="${item.getQuantity()}"
-                            th:attr="data-id=${item.getBookId()}" class="form-control quantity">
+                            th:attr="data-id=${item.getBookId()}" class="form-control quantity" style="width: 80px;">
                     </td>
                     <td th:text="${#numbers.formatDecimal(item.getPrice(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
                     <td th:text="${#numbers.formatDecimal(item.getPrice() * item.getQuantity(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
                     <td>
-                        <a class="btn btn-danger"
-                            th:href="@{/cart/removeFromCart/{id}(id=${item.getBookId()})}">Remove</a>
+                        <a class="btn btn-danger btn-sm"
+                            th:href="@{/cart/removeFromCart/{id}(id=${item.getBookId()})}">
+                            <i class="fas fa-trash-alt"></i> Xóa
+                        </a>
                     </td>
                 </tr>
             </tbody>
         </table>
         <div class="row">
             <div class="col-md-12">
-                <h3>Total: <span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span></h3>
+                <h3 class="text-end">
+                    <i class="fas fa-money-bill-wave"></i> Tổng cộng: 
+                    <span class="text-danger" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                </h3>
             </div>
-            <div class="col-md-12 text-center">
-                <a class="btn btn-success" th:href="@{/cart/checkout}">Checkout</a>
-                <a class="btn btn-danger" th:href="@{/cart/clearCart}">Clear Cart</a>
+            <div class="col-md-12 text-center mt-3">
+                <a class="btn btn-success btn-lg" th:href="@{/cart/checkout}">
+                    <i class="fas fa-credit-card"></i> Thanh toán
+                </a>
+                <a class="btn btn-danger btn-lg ms-2" th:href="@{/cart/clearCart}">
+                    <i class="fas fa-trash"></i> Xóa giỏ hàng
+                </a>
             </div>
         </div>
     </div>
     <div class="container" th:if="${#lists.isEmpty(cart.cartItems)}">
         <div class="row">
             <div class="col-md-6 offset-md-3 text-center">
-                <h3 class="mt-5">Your cart is empty</h3>
-                <p class="lead">Please add some books to your cart</p>
-                <a class="btn btn-primary" href="/books">Go to list book</a>
+                <i class="fas fa-shopping-cart fa-5x text-muted mt-5 mb-3"></i>
+                <h3 class="mt-3">Giỏ hàng của bạn đang trống</h3>
+                <p class="lead">Hãy thêm sách vào giỏ hàng để mua sắm</p>
+                <a class="btn btn-primary btn-lg" href="/books">
+                    <i class="fas fa-book"></i> Xem danh sách sách
+                </a>
             </div>
         </div>
     </div>

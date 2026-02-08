@@ -1,18 +1,18 @@
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 spring:
   application:
     name: giuaky_buithanhthien_3028
   datasource:
-    url: "jdbc:mysql://localhost:3306/bookstore"
-    username: root
-    password: root
+    url: ${DB_URL:jdbc:mysql://localhost:3306/bookstore}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
   autoconfigure:
     exclude:
     - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
@@ -21,6 +21,10 @@ spring:
           validation:
             mode: none
     show-sql: true
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
   jackson:
     mapper:
       sort-properties-alphabetically: false
@@ -29,8 +33,16 @@ spring:
       client:
         registration:
           google:
-            literal:client-id: ${GOOGLE_CLIENT_ID:}
-            literal:client-secret: ${GOOGLE_CLIENT_SECRET:}
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
             scope:
               - email
               - profile
+momo:
+  partner-code: ${MOMO_PARTNER_CODE:}
+  return-url: ${MOMO_RETURN_URL:http://localhost:8080/api/momo/return}
+  end-point: ${MOMO_ENDPOINT:https://payment.momo.vn/v2/gateway/api/} 
+  ipn-url: ${MOMO_IPN_URL:http://localhost:8080/api/momo/ipn-handler}
+  access-key: ${MOMO_ACCESS_KEY:}
+  secret-key: ${MOMO_SECRET_KEY:}
+  request-type: ${MOMO_REQUEST_TYPE:captureWallet}

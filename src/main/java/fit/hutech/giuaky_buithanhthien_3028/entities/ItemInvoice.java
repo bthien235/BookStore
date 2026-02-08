@@ -26,7 +26,7 @@ public class ItemInvoice {
     @ToString.Exclude
     private Book book;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "invoice_id", referencedColumnName = "id")
+    @JoinColumn(name = "invoice_id", referencedColumnName = "id", columnDefinition = "varchar(36)")
     @ToString.Exclude
     private Invoice invoice;
 

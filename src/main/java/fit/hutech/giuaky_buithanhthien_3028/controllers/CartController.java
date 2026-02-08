@@ -1,5 +1,6 @@
 package fit.hutech.giuaky_buithanhthien_3028.controllers;
 
+import fit.hutech.giuaky_buithanhthien_3028.enums.PaymentMethod;
 import fit.hutech.giuaky_buithanhthien_3028.services.CartService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.NotNull;
@@ -7,9 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping("/cart")
@@ -52,8 +51,26 @@ public class CartController {
     }
 
     @GetMapping("/checkout")
-    public String checkout(HttpSession session) {
-        cartService.saveCart(session);
-        return "redirect:/cart";
+    public String showCheckoutPage(HttpSession session, @NotNull Model model) {
+        var cart = cartService.getCart(session);
+        if (cart.getCartItems().isEmpty()) {
+            return "redirect:/cart";
+        }
+        model.addAttribute("cart", cart);
+        model.addAttribute("totalPrice", cartService.getSumPrice(session));
+        model.addAttribute("paymentMethods", PaymentMethod.values());
+        return "book/checkout";
+    }
+
+    @PostMapping("/checkout")
+    public String processCheckout(HttpSession session, @RequestParam PaymentMethod paymentMethod) {
+        if (paymentMethod == PaymentMethod.MOMO) {
+            // Store payment method in session for MomoController
+            session.setAttribute("paymentMethod", paymentMethod.name());
+            return "redirect:/api/momo/create";
+        } else {
+            cartService.saveCart(session);
+            return "redirect:/cart";
+        }
     }
 }

@@ -1,0 +1,39 @@
+{
+  "properties": [
+    {
+      "name": "momo.partner-code",
+      "type": "java.lang.String",
+      "description": "MoMo Partner Code"
+    },
+    {
+      "name": "momo.return-url",
+      "type": "java.lang.String",
+      "description": "MoMo Return URL after payment"
+    },
+    {
+      "name": "momo.end-point",
+      "type": "java.lang.String",
+      "description": "MoMo API Endpoint"
+    },
+    {
+      "name": "momo.ipn-url",
+      "type": "java.lang.String",
+      "description": "MoMo IPN (Instant Payment Notification) URL"
+    },
+    {
+      "name": "momo.access-key",
+      "type": "java.lang.String",
+      "description": "MoMo Access Key"
+    },
+    {
+      "name": "momo.secret-key",
+      "type": "java.lang.String",
+      "description": "MoMo Secret Key"
+    },
+    {
+      "name": "momo.request-type",
+      "type": "java.lang.String",
+      "description": "MoMo Request Type (e.g., captureWallet)"
+    }
+  ]
+}
