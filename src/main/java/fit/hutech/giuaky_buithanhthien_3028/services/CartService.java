@@ -3,12 +3,15 @@ import fit.hutech.giuaky_buithanhthien_3028.daos.Cart;
 import fit.hutech.giuaky_buithanhthien_3028.daos.Item;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Invoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.ItemInvoice;
+import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IBookRepository;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IInvoiceRepository;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IItemInvoiceRepository;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,9 +59,16 @@ public class CartService {
         var cart = getCart(session);
         if (cart.getCartItems().isEmpty()) return;
         
+        // Lấy user hiện tại
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User currentUser = (User) authentication.getPrincipal();
+        
         var invoice = new Invoice();
         invoice.setInvoiceDate(new Date(new Date().getTime()));
         invoice.setPrice(getSumPrice(session));
+        invoice.setPaymentMethod("CASH");
+        invoice.setPaymentStatus("PAID");
+        invoice.setUser(currentUser);
         invoiceRepository.save(invoice);
         
         cart.getCartItems().forEach(item -> {

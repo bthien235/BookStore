@@ -1,3 +1,7 @@
+DROP DATABASE IF EXISTS bookstore;
+CREATE DATABASE bookstore;
+
+
 -- Insert Categories
 INSERT INTO category (name) VALUES 
 ('Tiểu thuyết'),

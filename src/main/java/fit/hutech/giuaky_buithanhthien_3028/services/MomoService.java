@@ -14,6 +14,7 @@ import fit.hutech.giuaky_buithanhthien_3028.controllers.MomoApiClient;
 import fit.hutech.giuaky_buithanhthien_3028.daos.Item;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Invoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.ItemInvoice;
+import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.model.CreateMomoRequest;
 import fit.hutech.giuaky_buithanhthien_3028.model.CreateMomoResponse;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IBookRepository;
@@ -22,6 +23,8 @@ import fit.hutech.giuaky_buithanhthien_3028.repositories.IItemInvoiceRepository;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +44,10 @@ public class MomoService {
             throw new RuntimeException("Cart is empty");
         }
         
+        // Lấy user hiện tại
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User currentUser = (User) authentication.getPrincipal();
+        
         // Tạo invoice với UUID tự động
         double amountDouble = cartService.getSumPrice(session);
         Invoice invoice = Invoice.builder()
@@ -48,6 +55,7 @@ public class MomoService {
                 .price(amountDouble)
                 .paymentStatus("PENDING")
                 .paymentMethod(paymentMethod)
+                .user(currentUser)
                 .build();
         invoice = invoiceRepository.save(invoice);
         
