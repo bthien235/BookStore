@@ -34,6 +34,21 @@
       "name": "momo.request-type",
       "type": "java.lang.String",
       "description": "MoMo Request Type (e.g., captureWallet)"
+    },
+    {
+      "name": "jwt.issuer",
+      "type": "java.lang.String",
+      "description": "JWT issuer claim"
+    },
+    {
+      "name": "jwt.valid-duration",
+      "type": "java.lang.Long",
+      "description": "JWT token validity duration in seconds"
+    },
+    {
+      "name": "jwt.signer-key",
+      "type": "java.lang.String",
+      "description": "HMAC signer secret for JWT"
     }
   ]
 }

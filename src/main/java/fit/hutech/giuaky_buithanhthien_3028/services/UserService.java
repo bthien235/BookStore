@@ -1,5 +1,6 @@
 package fit.hutech.giuaky_buithanhthien_3028.services;
 
+import fit.hutech.giuaky_buithanhthien_3028.constants.Provider;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IUserRepository;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IRoleRepository;
@@ -27,6 +28,9 @@ public class UserService implements UserDetailsService {
 
     @Transactional(isolation = Isolation.SERIALIZABLE, rollbackFor = { Exception.class, Throwable.class })
     public void save(@NotNull User user) {
+        if (user.getProvider() == null || user.getProvider().isBlank()) {
+            user.setProvider(Provider.LOCAL.value);
+        }
         user.setPassword(new BCryptPasswordEncoder()
                 .encode(user.getPassword()));
 
@@ -61,6 +65,7 @@ public class UserService implements UserDetailsService {
             User user = new User();
             user.setUsername(email);
             user.setEmail(email);
+            user.setProvider(Provider.GOOGLE.value);
             user.setPassword(new BCryptPasswordEncoder().encode("oauth2user"));
             user.getRoles()
                     .add(roleRepository.findRoleById(fit.hutech.giuaky_buithanhthien_3028.constants.Role.USER.value));

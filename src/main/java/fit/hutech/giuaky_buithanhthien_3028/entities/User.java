@@ -60,6 +60,8 @@ public class User implements UserDetails {
     @JoinTable(name = "user_role", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     @Builder.Default
     private Set<Role> roles = new HashSet<>();
+    @Column(name = "provider", length = 50)
+    private String provider;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

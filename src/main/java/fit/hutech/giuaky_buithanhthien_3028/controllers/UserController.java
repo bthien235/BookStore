@@ -1,7 +1,12 @@
 package fit.hutech.giuaky_buithanhthien_3028.controllers;
 
+import fit.hutech.giuaky_buithanhthien_3028.dto.request.AuthenticationRequest;
+import fit.hutech.giuaky_buithanhthien_3028.dto.response.AuthenticationResponse;
+import fit.hutech.giuaky_buithanhthien_3028.services.AuthenticationService;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.services.UserService;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -19,10 +24,31 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
+    private final AuthenticationService authenticationService;
 
     @GetMapping("/login")
     public String login() {
         return "user/login";
+    }
+
+    @PostMapping("/login")
+    public String login(String username, String password, HttpServletResponse response) {
+        AuthenticationResponse authResponse = authenticationService.authenticate(
+                AuthenticationRequest.builder()
+                        .username(username)
+                        .password(password)
+                        .build());
+
+        if (!Boolean.TRUE.equals(authResponse.getIsAuthenticated()) || authResponse.getToken() == null) {
+            return "redirect:/login?error";
+        }
+
+        Cookie cookie = new Cookie("access_token", authResponse.getToken());
+        cookie.setHttpOnly(true);
+        cookie.setPath("/");
+        response.addCookie(cookie);
+
+        return "redirect:/";
     }
 
     @GetMapping("/register")

@@ -42,3 +42,7 @@ momo:
   access-key: ${MOMO_ACCESS_KEY:}
   secret-key: ${MOMO_SECRET_KEY:}
   request-type: ${MOMO_REQUEST_TYPE:captureWallet}
+jwt:
+  issuer: ${JWT_ISSUER:giuaky_buithanhthien_3028}
+  valid-duration: ${JWT_VALID_DURATION:3600}
+  signer-key: ${JWT_SIGNER_KEY:0123456789012345678901234567890123456789012345678901234567890123}
