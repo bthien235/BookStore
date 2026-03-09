@@ -2,7 +2,7 @@ package fit.hutech.giuaky_buithanhthien_3028.entities;
 
 import fit.hutech.giuaky_buithanhthien_3028.enums.OrderStatus;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 import org.hibernate.Hibernate;
 import java.util.ArrayList;
@@ -36,8 +36,34 @@ public class Invoice {
     private Date invoiceDate = new Date();
     
     @Column(name = "total")
-    @Positive(message = "Total must be positive")
+    @PositiveOrZero(message = "Total must be zero or positive")
     private Double price;
+
+    @Column(name = "subtotal")
+    private Double subtotal;
+
+    @Column(name = "shipping_fee")
+    @Builder.Default
+    private Double shippingFee = 0D;
+
+    @Column(name = "discount_amount")
+    @Builder.Default
+    private Double discountAmount = 0D;
+
+    @Column(name = "final_total")
+    private Double finalTotal;
+
+    @Column(name = "voucher_code", length = 50)
+    private String voucherCode;
+
+    @Column(name = "receiver_name", length = 120)
+    private String receiverName;
+
+    @Column(name = "receiver_phone", length = 20)
+    private String receiverPhone;
+
+    @Column(name = "receiver_address", length = 500)
+    private String receiverAddress;
     
     @Column(name = "payment_status")
     @Builder.Default

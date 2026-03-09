@@ -1,118 +1,218 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
     <title>Thanh toán</title>
     <th:block th:replace="~{layout::link-css}"></th:block>
     <th:block th:replace="~{layout::custom-css}"></th:block>
     <style>
-        .payment-method {
-            border: 2px solid #ddd;
+        .checkout-box {
+            border: 1px solid #dee2e6;
             border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 15px;
-            cursor: pointer;
-            transition: all 0.3s;
+            padding: 14px;
+            margin-bottom: 12px;
         }
-        .payment-method:hover {
-            border-color: #007bff;
+
+        .checkout-box.active {
+            border-color: #212529;
             background-color: #f8f9fa;
-        }
-        .payment-method.selected {
-            border-color: #28a745;
-            background-color: #d4edda;
-        }
-        .payment-method input[type="radio"] {
-            display: none;
-        }
-        .payment-icon {
-            font-size: 2.5rem;
-            margin-right: 20px;
-            color: #007bff;
-        }
-        .payment-method.selected .payment-icon {
-            color: #28a745;
         }
     </style>
 </head>
-
 <body>
-    <th:block th:replace="~{layout::header}"></th:block>
-    <div class="container mt-5">
-        <div class="row">
-            <div class="col-md-8">
-                <h2><i class="fas fa-credit-card"></i> Chọn phương thức thanh toán</h2>
-                <form th:action="@{/cart/checkout}" method="post" id="checkoutForm">
-                    <div class="payment-methods mt-4">
-                        <label class="payment-method" onclick="selectPayment(this, 'CASH')">
-                            <input type="radio" name="paymentMethod" value="CASH" required>
-                            <div class="d-flex align-items-center">
-                                <i class="fas fa-money-bill-wave payment-icon"></i>
-                                <div>
-                                    <h5 class="mb-1">Tiền mặt</h5>
-                                    <p class="mb-0 text-muted">Thanh toán khi nhận hàng</p>
-                                </div>
-                            </div>
-                        </label>
-                        
-                        <label class="payment-method" onclick="selectPayment(this, 'MOMO')">
-                            <input type="radio" name="paymentMethod" value="MOMO">
-                            <div class="d-flex align-items-center">
-                                <i class="fas fa-mobile-alt payment-icon"></i>
-                                <div>
-                                    <h5 class="mb-1">Ví MoMo</h5>
-                                    <p class="mb-0 text-muted">Thanh toán qua ví điện tử MoMo</p>
-                                </div>
-                            </div>
-                        </label>
-                    </div>
-                    
-                    <div class="mt-4">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="fas fa-check-circle"></i> Xác nhận thanh toán
-                        </button>
-                        <a th:href="@{/cart}" class="btn btn-secondary btn-lg ms-2">
-                            <i class="fas fa-arrow-left"></i> Quay lại giỏ hàng
-                        </a>
-                    </div>
-                </form>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-header">
-                        <h5><i class="fas fa-receipt"></i> Tóm tắt đơn hàng</h5>
+<th:block th:replace="~{layout::header}"></th:block>
+
+<div class="container mt-4 mb-4">
+    <div th:if="${cartError}" class="alert alert-danger" th:text="${cartError}"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <form th:action="@{/cart/checkout}" method="post" id="checkoutForm">
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Địa chỉ giao hàng</span>
+                        <a class="btn btn-sm btn-outline-dark" th:href="@{/addresses(fromCheckout=true)}">Quản lý địa chỉ</a>
                     </div>
                     <div class="card-body">
-                        <div th:each="item : ${cart.cartItems}" class="mb-2">
-                            <div class="d-flex justify-content-between">
-                                <span th:text="${item.getBookName() + ' x' + item.getQuantity()}"></span>
-                                <span th:text="${#numbers.formatDecimal(item.getPrice() * item.getQuantity(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                        <div th:each="address : ${addresses}" class="checkout-box address-box"
+                             th:classappend="${selectedAddressId == address.id} ? 'active' : ''">
+                            <div class="form-check">
+                                <input class="form-check-input address-radio" type="radio" name="addressId"
+                                       th:value="${address.id}"
+                                       th:checked="${selectedAddressId == address.id}" required>
+                                <label class="form-check-label w-100">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-semibold" th:text="${address.receiverName + ' - ' + address.phone}"></span>
+                                        <span class="badge bg-dark" th:if="${address.isDefault}">Mặc định</span>
+                                    </div>
+                                    <div class="text-muted" th:text="${address.toCompactAddress()}"></div>
+                                </label>
                             </div>
                         </div>
-                        <hr>
-                        <div class="d-flex justify-content-between">
-                            <h5>Tổng cộng:</h5>
-                            <h5 class="text-danger" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></h5>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header">Mã giảm giá</div>
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-md-8">
+                                <input type="text" class="form-control" id="voucherCode" name="voucherCode"
+                                       placeholder="Nhập mã giảm giá nếu có" th:value="${voucherCode}">
+                            </div>
+                            <div class="col-md-4 d-grid">
+                                <button type="button" class="btn btn-outline-dark" id="btnApplyVoucher">Áp dụng</button>
+                            </div>
                         </div>
+                        <div class="small mt-2 text-danger d-none" id="voucherError"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Phương thức thanh toán</div>
+                    <div class="card-body">
+                        <div th:each="method, methodStat : ${paymentMethods}" class="checkout-box payment-box"
+                             th:classappend="${methodStat.first} ? 'active' : ''">
+                            <div class="form-check">
+                                <input class="form-check-input payment-radio" type="radio" name="paymentMethod"
+                                       th:value="${method}" th:checked="${methodStat.first}" required>
+                                <label class="form-check-label"
+                                       th:text="${method.name() == 'MOMO' ? 'Ví MoMo' : 'Tiền mặt khi nhận hàng'}"></label>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-dark">Xác nhận thanh toán</button>
+                            <a th:href="@{/cart}" class="btn btn-outline-secondary ms-2">Quay lại giỏ hàng</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">Tóm tắt đơn hàng</div>
+                <div class="card-body">
+                    <div th:each="item : ${cart.cartItems}" class="d-flex justify-content-between mb-2">
+                        <span th:text="${item.bookName + ' x' + item.quantity}"></span>
+                        <span th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tạm tính</span>
+                        <span id="subtotalText"
+                              th:text="${#numbers.formatDecimal(checkoutSummary.subtotalAsDouble(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phí vận chuyển</span>
+                        <span id="shippingText"
+                              th:text="${#numbers.formatDecimal(checkoutSummary.shippingFeeAsDouble(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Giảm giá</span>
+                        <span id="discountText"
+                              th:text="${'-' + #numbers.formatDecimal(checkoutSummary.discountAmountAsDouble(), 0, 'COMMA', 0, 'POINT') + ' VNĐ'}"></span>
+                    </div>
+                    <div class="small text-muted mb-2" id="voucherAppliedText"
+                         th:text="${checkoutSummary.appliedVoucherCode() != null ? 'Đã áp dụng: ' + checkoutSummary.appliedVoucherCode() : 'Chưa áp dụng mã giảm giá'}"></div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold">
+                        <span>Tổng thanh toán</span>
+                        <span class="text-danger" id="finalTotalText"
+                              th:text="${#numbers.formatDecimal(checkoutSummary.finalTotalAsDouble(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    
-    <th:block th:replace="~{layout::footer}"></th:block>
-    
-    <script>
-        function selectPayment(element, method) {
-            document.querySelectorAll('.payment-method').forEach(el => {
-                el.classList.remove('selected');
-            });
-            element.classList.add('selected');
-            element.querySelector('input[type="radio"]').checked = true;
-        }
-    </script>
-</body>
+</div>
 
+<th:block th:replace="~{layout::footer}"></th:block>
+
+<script>
+    function moneyText(value) {
+        return new Intl.NumberFormat("vi-VN").format(value || 0) + " VNĐ";
+    }
+
+    function refreshSummary() {
+        const selectedAddress = document.querySelector("input[name='addressId']:checked");
+        if (!selectedAddress) {
+            return;
+        }
+        const voucherCode = document.getElementById("voucherCode").value || "";
+        const params = new URLSearchParams();
+        params.append("addressId", selectedAddress.value);
+        params.append("voucherCode", voucherCode);
+
+        fetch("/cart/checkout/summary", {
+            method: "POST",
+            headers: {"Content-Type": "application/x-www-form-urlencoded"},
+            body: params.toString()
+        })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || "Không thể tính lại tổng tiền.");
+                }
+                document.getElementById("subtotalText").textContent = moneyText(data.subtotal);
+                document.getElementById("shippingText").textContent = moneyText(data.shippingFee);
+                document.getElementById("discountText").textContent = "-" + moneyText(data.discountAmount);
+                document.getElementById("finalTotalText").textContent = moneyText(data.finalTotal);
+                document.getElementById("voucherAppliedText").textContent = data.appliedVoucherCode
+                    ? "Đã áp dụng: " + data.appliedVoucherCode
+                    : "Chưa áp dụng mã giảm giá";
+                const errorBox = document.getElementById("voucherError");
+                errorBox.classList.add("d-none");
+                errorBox.textContent = "";
+            })
+            .catch(error => {
+                const errorBox = document.getElementById("voucherError");
+                errorBox.classList.remove("d-none");
+                errorBox.textContent = error.message;
+            });
+    }
+
+    document.querySelectorAll(".address-radio").forEach(input => {
+        input.addEventListener("change", function () {
+            document.querySelectorAll(".address-box").forEach(box => box.classList.remove("active"));
+            if (this.closest(".checkout-box")) {
+                this.closest(".checkout-box").classList.add("active");
+            }
+            refreshSummary();
+        });
+    });
+
+    document.querySelectorAll(".payment-radio").forEach(input => {
+        input.addEventListener("change", function () {
+            document.querySelectorAll(".payment-box").forEach(parent => parent.classList.remove("active"));
+            const box = this.closest(".checkout-box");
+            if (box) {
+                box.classList.add("active");
+            }
+        });
+    });
+
+    const voucherInput = document.getElementById("voucherCode");
+    let voucherTimer = null;
+
+    document.getElementById("btnApplyVoucher").addEventListener("click", refreshSummary);
+    voucherInput.addEventListener("input", function () {
+        if (voucherTimer) {
+            clearTimeout(voucherTimer);
+        }
+        voucherTimer = setTimeout(refreshSummary, 350);
+    });
+    voucherInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            refreshSummary();
+        }
+    });
+
+    window.addEventListener("load", function () {
+        refreshSummary();
+    });
+</script>
+</body>
 </html>

@@ -81,3 +81,4 @@ src/main/resources/application-local.yml
 # Internal planning workspace (do not commit)
 /internal-planning/
 GEMINI.md
+/docs-api/

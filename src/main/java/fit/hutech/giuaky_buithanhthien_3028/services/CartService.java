@@ -2,6 +2,7 @@ package fit.hutech.giuaky_buithanhthien_3028.services;
 
 import fit.hutech.giuaky_buithanhthien_3028.daos.Cart;
 import fit.hutech.giuaky_buithanhthien_3028.daos.Item;
+import fit.hutech.giuaky_buithanhthien_3028.entities.Address;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Book;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Invoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.ItemInvoice;
@@ -35,6 +36,8 @@ public class CartService {
     private final IItemInvoiceRepository itemInvoiceRepository;
     private final IBookRepository bookRepository;
     private final OrderService orderService;
+    private final AddressService addressService;
+    private final PricingService pricingService;
 
     public record CartQuantityUpdateResult(boolean adjusted, int appliedQuantity, String message) {
     }
@@ -73,8 +76,8 @@ public class CartService {
     }
 
     public CartQuantityUpdateResult updateCartQuantity(@NotNull HttpSession session, Long bookId, int requestedQuantity) {
-        var cart = getCart(session);
-        var targetItem = cart.getCartItems().stream()
+        Cart cart = getCart(session);
+        Item targetItem = cart.getCartItems().stream()
                 .filter(item -> bookId.equals(item.getBookId()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sách trong giỏ hàng."));
@@ -135,37 +138,53 @@ public class CartService {
     }
 
     public void saveCart(@NotNull HttpSession session) {
-        var cart = getCart(session);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User currentUser = (User) authentication.getPrincipal();
+        Address defaultAddress = addressService.getDefaultAddressOrNull(currentUser.getId());
+        if (defaultAddress == null) {
+            throw new IllegalArgumentException("Vui lòng thêm địa chỉ giao hàng trước khi đặt hàng.");
+        }
+        saveCart(session, currentUser, defaultAddress.getId(), null);
+    }
+
+    public Invoice saveCart(@NotNull HttpSession session, User currentUser, Long addressId, String voucherCode) {
+        Cart cart = getCart(session);
         if (cart.getCartItems().isEmpty()) {
-            return;
+            throw new IllegalArgumentException("Giỏ hàng đang trống.");
         }
 
         validateCartStock(cart);
+        Address selectedAddress = addressService.getAddressOfUser(addressId, currentUser.getId());
+        PricingService.CheckoutPricing pricing = pricingService.calculateCheckout(cart, selectedAddress, voucherCode, currentUser.getId());
+
         cart.getCartItems().forEach(item -> deductStock(item.getBookId(), item.getQuantity()));
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User currentUser = (User) authentication.getPrincipal();
-
-        var invoice = new Invoice();
-        invoice.setInvoiceDate(new Date());
-        invoice.setPrice(getSumPrice(session));
-        invoice.setPaymentMethod("CASH");
-        invoice.setPaymentStatus("PAID");
-        invoice.setOrderStatus(OrderStatus.CONFIRMED);
-        invoice.setUser(currentUser);
-        invoiceRepository.save(invoice);
+        Invoice invoice = buildInvoice(currentUser, selectedAddress, pricing, "CASH", "PAID", OrderStatus.CONFIRMED);
+        invoice = invoiceRepository.save(invoice);
+        saveInvoiceItems(cart, invoice);
+        pricingService.consumeVoucher(pricing.voucher(), currentUser, invoice.getId());
         orderService.setInitialStatus(invoice, OrderStatus.CONFIRMED, currentUser.getUsername(), "Đơn hàng tiền mặt đã được tạo.");
 
-        cart.getCartItems().forEach(item -> {
-            var items = new ItemInvoice();
-            items.setInvoice(invoice);
-            items.setQuantity(item.getQuantity());
-            items.setUnitPrice(item.getPrice());
-            items.setBook(getRequiredActiveBook(item.getBookId()));
-            itemInvoiceRepository.save(items);
-        });
-
         removeCart(session);
+        return invoice;
+    }
+
+    public Invoice createPendingMomoInvoice(@NotNull HttpSession session, User currentUser, Long addressId, String voucherCode, String paymentMethod) {
+        Cart cart = getCart(session);
+        if (cart.getCartItems().isEmpty()) {
+            throw new IllegalArgumentException("Giỏ hàng đang trống.");
+        }
+
+        validateCartStock(cart);
+        Address selectedAddress = addressService.getAddressOfUser(addressId, currentUser.getId());
+        PricingService.CheckoutPricing pricing = pricingService.calculateCheckout(cart, selectedAddress, voucherCode, currentUser.getId());
+
+        Invoice invoice = buildInvoice(currentUser, selectedAddress, pricing, paymentMethod, "PENDING", OrderStatus.PENDING);
+        invoice = invoiceRepository.save(invoice);
+        saveInvoiceItems(cart, invoice);
+        pricingService.consumeVoucher(pricing.voucher(), currentUser, invoice.getId());
+        orderService.setInitialStatus(invoice, OrderStatus.PENDING, currentUser.getUsername(), "Đơn hàng MoMo đang chờ thanh toán.");
+        return invoice;
     }
 
     private Book getRequiredActiveBook(Long bookId) {
@@ -189,5 +208,40 @@ public class CartService {
 
     private int safeStock(Integer stock) {
         return stock == null ? 0 : Math.max(stock, 0);
+    }
+
+    private Invoice buildInvoice(User currentUser,
+                                 Address selectedAddress,
+                                 PricingService.CheckoutPricing pricing,
+                                 String paymentMethod,
+                                 String paymentStatus,
+                                 OrderStatus orderStatus) {
+        Invoice invoice = new Invoice();
+        invoice.setInvoiceDate(new Date());
+        invoice.setSubtotal(pricing.subtotalAsDouble());
+        invoice.setShippingFee(pricing.shippingFeeAsDouble());
+        invoice.setDiscountAmount(pricing.discountAmountAsDouble());
+        invoice.setFinalTotal(pricing.finalTotalAsDouble());
+        invoice.setPrice(pricing.finalTotalAsDouble());
+        invoice.setVoucherCode(pricing.appliedVoucherCode());
+        invoice.setReceiverName(selectedAddress.getReceiverName());
+        invoice.setReceiverPhone(selectedAddress.getPhone());
+        invoice.setReceiverAddress(selectedAddress.toCompactAddress());
+        invoice.setPaymentMethod(paymentMethod);
+        invoice.setPaymentStatus(paymentStatus);
+        invoice.setOrderStatus(orderStatus);
+        invoice.setUser(currentUser);
+        return invoice;
+    }
+
+    private void saveInvoiceItems(Cart cart, Invoice invoice) {
+        cart.getCartItems().forEach(item -> {
+            ItemInvoice itemInvoice = new ItemInvoice();
+            itemInvoice.setInvoice(invoice);
+            itemInvoice.setQuantity(item.getQuantity());
+            itemInvoice.setUnitPrice(item.getPrice());
+            itemInvoice.setBook(getRequiredActiveBook(item.getBookId()));
+            itemInvoiceRepository.save(itemInvoice);
+        });
     }
 }
