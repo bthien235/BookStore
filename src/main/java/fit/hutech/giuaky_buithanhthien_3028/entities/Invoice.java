@@ -1,5 +1,6 @@
 package fit.hutech.giuaky_buithanhthien_3028.entities;
 
+import fit.hutech.giuaky_buithanhthien_3028.enums.OrderStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 import lombok.*;
@@ -44,11 +45,21 @@ public class Invoice {
     
     @Column(name = "payment_method")
     private String paymentMethod;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "order_status", length = 20)
+    @Builder.Default
+    private OrderStatus orderStatus = OrderStatus.PENDING;
     
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL)
     @ToString.Exclude
     @Builder.Default
     private List<ItemInvoice> itemInvoices = new ArrayList<>();
+
+    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @Builder.Default
+    private List<InvoiceStatusHistory> statusHistories = new ArrayList<>();
 
     @Override
     public boolean equals(Object o) {

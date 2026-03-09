@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
 
 <head>
     <meta charset="UTF-8">
@@ -8,99 +8,104 @@
     <th:block th:replace="~{layout::custom-css}"></th:block>
     <style>
         .status-badge {
-            padding: 5px 10px;
-            border-radius: 15px;
-            font-size: 0.85rem;
-            font-weight: bold;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
         }
+
         .status-pending {
-            background-color: #ffc107;
-            color: #000;
+            background-color: #e9ecef;
+            color: #212529;
         }
-        .status-paid {
-            background-color: #28a745;
+
+        .status-confirmed {
+            background-color: #ced4da;
+            color: #212529;
+        }
+
+        .status-processing {
+            background-color: #adb5bd;
+            color: #212529;
+        }
+
+        .status-shipping {
+            background-color: #6c757d;
             color: #fff;
         }
-        .status-failed {
-            background-color: #dc3545;
+
+        .status-delivered {
+            background-color: #212529;
             color: #fff;
         }
-        .order-card {
-            transition: all 0.3s;
-        }
-        .order-card:hover {
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+
+        .status-canceled {
+            background-color: #dee2e6;
+            color: #495057;
+            text-decoration: line-through;
         }
     </style>
 </head>
 
 <body>
-    <th:block th:replace="~{layout::header}"></th:block>
-    
-    <div class="container mt-5">
-        <h2 class="mb-4"><i class="fas fa-history"></i> Lịch sử đơn hàng</h2>
-        
-        <div th:if="${#lists.isEmpty(invoices)}" class="text-center py-5">
-            <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
-            <h4 class="text-muted">Bạn chưa có đơn hàng nào</h4>
-            <a href="/books" class="btn btn-primary mt-3">
-                <i class="fas fa-book"></i> Mua sách ngay
-            </a>
-        </div>
-        
-        <div th:unless="${#lists.isEmpty(invoices)}" class="row">
-            <div class="col-md-12">
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead class="table-dark">
-                            <tr>
-                                <th><i class="fas fa-hashtag"></i> Mã đơn hàng</th>
-                                <th><i class="fas fa-calendar"></i> Ngày đặt</th>
-                                <th><i class="fas fa-credit-card"></i> Phương thức</th>
-                                <th><i class="fas fa-info-circle"></i> Trạng thái</th>
-                                <th><i class="fas fa-money-bill"></i> Tổng tiền</th>
-                                <th><i class="fas fa-cog"></i> Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="invoice : ${invoices}" class="order-card">
-                                <td>
-                                    <span class="font-monospace" th:text="${#strings.substring(invoice.id, 0, 8)} + '...'"></span>
-                                </td>
-                                <td th:text="${#dates.format(invoice.invoiceDate, 'dd/MM/yyyy HH:mm')}"></td>
-                                <td>
-                                    <span th:if="${invoice.paymentMethod == 'MOMO'}">
-                                        <i class="fas fa-mobile-alt text-primary"></i> MoMo
-                                    </span>
-                                    <span th:if="${invoice.paymentMethod == 'CASH'}">
-                                        <i class="fas fa-money-bill-wave text-success"></i> Tiền mặt
-                                    </span>
-                                </td>
-                                <td>
-                                    <span th:class="'status-badge ' + 
-                                        ${invoice.paymentStatus == 'PAID' ? 'status-paid' : 
-                                          invoice.paymentStatus == 'FAILED' ? 'status-failed' : 'status-pending'}"
-                                        th:text="${invoice.paymentStatus == 'PAID' ? 'Đã thanh toán' : 
-                                                  invoice.paymentStatus == 'FAILED' ? 'Thất bại' : 'Chờ thanh toán'}">
-                                    </span>
-                                </td>
-                                <td class="text-danger fw-bold" 
-                                    th:text="${#numbers.formatDecimal(invoice.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">
-                                </td>
-                                <td>
-                                    <a th:href="@{/orders/{id}(id=${invoice.id})}" class="btn btn-info btn-sm">
-                                        <i class="fas fa-eye"></i> Chi tiết
-                                    </a>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<th:block th:replace="~{layout::header}"></th:block>
+
+<div class="container mt-4 mb-4">
+    <h2 class="mb-3">Lịch sử đơn hàng</h2>
+
+    <div th:if="${#lists.isEmpty(invoices)}" class="alert alert-secondary">
+        Bạn chưa có đơn hàng nào.
+        <a class="alert-link" href="/books">Mua sách ngay</a>
     </div>
-    
-    <th:block th:replace="~{layout::footer}"></th:block>
+
+    <div th:unless="${#lists.isEmpty(invoices)}" class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Mã đơn</th>
+                <th>Ngày đặt</th>
+                <th>Thanh toán</th>
+                <th>Trạng thái đơn</th>
+                <th>Tổng tiền</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="invoice : ${invoices}">
+                <td class="font-monospace" th:text="${#strings.substring(invoice.id, 0, 8)} + '...'"></td>
+                <td th:text="${#dates.format(invoice.invoiceDate, 'dd/MM/yyyy HH:mm')}"></td>
+                <td>
+                    <span th:text="${invoice.paymentMethod == 'MOMO' ? 'MoMo' : 'Tiền mặt'}"></span>
+                    <small class="d-block text-muted"
+                           th:text="${invoice.paymentStatus == 'PAID' ? 'Đã thanh toán' : (invoice.paymentStatus == 'FAILED' ? 'Thanh toán thất bại' : 'Chờ thanh toán')}"></small>
+                </td>
+                <td>
+                    <span th:with="status=${invoice.orderStatus != null ? invoice.orderStatus.name() : 'PENDING'}"
+                          th:class="'status-badge ' +
+                              (status == 'CONFIRMED' ? 'status-confirmed' :
+                              (status == 'PROCESSING' ? 'status-processing' :
+                              (status == 'SHIPPING' ? 'status-shipping' :
+                              (status == 'DELIVERED' ? 'status-delivered' :
+                              (status == 'CANCELED' ? 'status-canceled' : 'status-pending')))))"
+                          th:text="${status == 'CONFIRMED' ? 'Đã xác nhận' :
+                              (status == 'PROCESSING' ? 'Đang xử lý' :
+                              (status == 'SHIPPING' ? 'Đang giao hàng' :
+                              (status == 'DELIVERED' ? 'Đã giao hàng' :
+                              (status == 'CANCELED' ? 'Đã hủy' : 'Chờ xác nhận'))))}">
+                    </span>
+                </td>
+                <td class="fw-semibold text-danger"
+                    th:text="${#numbers.formatDecimal(invoice.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                <td>
+                    <a th:href="@{/orders/{id}(id=${invoice.id})}" class="btn btn-sm btn-outline-dark">Chi tiết</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<th:block th:replace="~{layout::footer}"></th:block>
 </body>
 
 </html>

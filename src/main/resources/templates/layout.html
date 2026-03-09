@@ -51,6 +51,11 @@
                                 <i class="fas fa-history"></i> Order History
                             </a>
                         </li>
+                        <li class="nav-item" sec:authorize="hasAuthority('ADMIN')">
+                            <a class="nav-link" href="/admin/orders">
+                                <i class="fas fa-clipboard-list"></i> Order Management
+                            </a>
+                        </li>
                         <li sec:authorize="isAuthenticated()">
                             <form th:action="@{/logout}" method="post">
                                 <button class="btn btn-outline-danger" type="submit">Logout</button>

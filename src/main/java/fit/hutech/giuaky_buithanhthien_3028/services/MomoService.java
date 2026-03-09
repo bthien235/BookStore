@@ -6,6 +6,7 @@ import fit.hutech.giuaky_buithanhthien_3028.daos.Item;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Invoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.ItemInvoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
+import fit.hutech.giuaky_buithanhthien_3028.enums.OrderStatus;
 import fit.hutech.giuaky_buithanhthien_3028.model.CreateMomoRequest;
 import fit.hutech.giuaky_buithanhthien_3028.model.CreateMomoResponse;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IBookRepository;
@@ -36,6 +37,7 @@ public class MomoService {
     private final IInvoiceRepository invoiceRepository;
     private final IItemInvoiceRepository itemInvoiceRepository;
     private final IBookRepository bookRepository;
+    private final OrderService orderService;
 
     @Transactional(rollbackFor = {Exception.class, Throwable.class})
     public CreateMomoResponse createQR(HttpSession session, String paymentMethod) {
@@ -55,9 +57,11 @@ public class MomoService {
                 .price(amountDouble)
                 .paymentStatus("PENDING")
                 .paymentMethod(paymentMethod)
+                .orderStatus(OrderStatus.PENDING)
                 .user(currentUser)
                 .build();
         invoice = invoiceRepository.save(invoice);
+        orderService.setInitialStatus(invoice, OrderStatus.PENDING, currentUser.getUsername(), "Đơn hàng MoMo đang chờ thanh toán.");
 
         for (Item item : cart.getCartItems()) {
             var itemInvoice = new ItemInvoice();
@@ -128,6 +132,10 @@ public class MomoService {
             log.info("Skip callback because invoice is already PAID: {}", orderId);
             return;
         }
+        if (OrderStatus.CANCELED.equals(invoice.getOrderStatus())) {
+            log.info("Skip callback because invoice is already CANCELED: {}", orderId);
+            return;
+        }
 
         if (resultCode == 0) {
             try {
@@ -135,18 +143,21 @@ public class MomoService {
             } catch (IllegalArgumentException e) {
                 invoice.setPaymentStatus("FAILED");
                 invoiceRepository.save(invoice);
+                orderService.transitionStatus(invoice.getId(), OrderStatus.CANCELED, "SYSTEM", "Thanh toán thành công nhưng trừ kho thất bại.");
                 log.error("Stock deduction failed for invoice: {}, reason: {}", orderId, e.getMessage());
                 return;
             }
 
             invoice.setPaymentStatus("PAID");
+            invoiceRepository.save(invoice);
+            orderService.transitionStatus(invoice.getId(), OrderStatus.CONFIRMED, "SYSTEM", "Thanh toán MoMo thành công.");
             log.info("Payment successful for invoice: {}", orderId);
         } else {
             invoice.setPaymentStatus("FAILED");
+            invoiceRepository.save(invoice);
+            orderService.transitionStatus(invoice.getId(), OrderStatus.CANCELED, "SYSTEM", "Thanh toán MoMo thất bại: " + message);
             log.error("Payment failed for invoice: {}, reason: {}", orderId, message);
         }
-
-        invoiceRepository.save(invoice);
     }
 
     private String signHmacSHA256(String data, String key) throws Exception {

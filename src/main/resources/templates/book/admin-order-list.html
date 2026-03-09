@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý đơn hàng</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+
+<div class="container mt-4 mb-4">
+    <h2 class="mb-3">Quản lý đơn hàng</h2>
+
+    <form id="orderFilterForm" class="row g-2 mb-3">
+        <div class="col-md-3">
+            <label class="form-label">Trạng thái</label>
+            <select name="status" class="form-select">
+                <option value="">Tất cả</option>
+                <option th:each="status : ${orderStatuses}"
+                        th:value="${status.name()}"
+                        th:text="${status.name()}"
+                        th:selected="${selectedStatus != null and selectedStatus.name() == status.name()}">
+                </option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Từ ngày</label>
+            <input type="date" class="form-control" name="fromDate" th:value="${fromDate}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Đến ngày</label>
+            <input type="date" class="form-control" name="toDate" th:value="${toDate}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Tên tài khoản</label>
+            <input type="text" class="form-control" name="username" th:value="${username}" placeholder="Nhập username">
+        </div>
+        <div class="col-12">
+            <button class="btn btn-dark" type="submit">Lọc đơn hàng</button>
+        </div>
+    </form>
+
+    <div id="orderError" class="alert alert-danger d-none"></div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày đặt</th>
+                <th>Trạng thái</th>
+                <th>Thanh toán</th>
+                <th>Tổng tiền</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody id="orderTableBody">
+            <tr>
+                <td colspan="7" class="text-center text-muted">Đang tải dữ liệu...</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<th:block th:replace="~{layout::footer}"></th:block>
+<script>
+    (function () {
+        const form = document.getElementById("orderFilterForm");
+        const tableBody = document.getElementById("orderTableBody");
+        const errorBox = document.getElementById("orderError");
+
+        const escapeHtml = (value) => {
+            if (value === null || value === undefined) return "";
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        };
+
+        const formatMoney = (value) => {
+            const amount = Number(value || 0);
+            return amount.toLocaleString("vi-VN") + " VNĐ";
+        };
+
+        const formatDateTime = (value) => {
+            if (!value) return "N/A";
+            const date = new Date(value);
+            if (isNaN(date.getTime())) return "N/A";
+            return date.toLocaleString("vi-VN", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        };
+
+        const buildQuery = () => {
+            const formData = new FormData(form);
+            const params = new URLSearchParams();
+            for (const [key, value] of formData.entries()) {
+                if (value !== null && String(value).trim() !== "") {
+                    params.append(key, String(value).trim());
+                }
+            }
+            return params;
+        };
+
+        const renderRows = (orders) => {
+            if (!Array.isArray(orders) || orders.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Không có đơn hàng phù hợp bộ lọc.</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = orders.map((invoice) => {
+                const id = escapeHtml(invoice.id || "");
+                const shortId = id.length >= 8 ? id.substring(0, 8) + "..." : id;
+                const username = escapeHtml(invoice.username || "N/A");
+                const invoiceDate = formatDateTime(invoice.invoiceDate);
+                const orderStatus = escapeHtml(invoice.orderStatus || "PENDING");
+                const paymentStatus = escapeHtml(invoice.paymentStatus || "");
+                const totalPrice = formatMoney(invoice.totalPrice);
+                return `
+                    <tr>
+                        <td class="font-monospace">${shortId}</td>
+                        <td>${username}</td>
+                        <td>${invoiceDate}</td>
+                        <td>${orderStatus}</td>
+                        <td>${paymentStatus}</td>
+                        <td class="fw-semibold text-danger">${totalPrice}</td>
+                        <td><a class="btn btn-sm btn-outline-dark" href="/admin/orders/${id}">Chi tiết</a></td>
+                    </tr>
+                `;
+            }).join("");
+        };
+
+        const setError = (message) => {
+            if (!message) {
+                errorBox.classList.add("d-none");
+                errorBox.textContent = "";
+                return;
+            }
+            errorBox.classList.remove("d-none");
+            errorBox.textContent = message;
+        };
+
+        const loadOrders = async () => {
+            setError("");
+            tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Đang tải dữ liệu...</td></tr>';
+            try {
+                const params = buildQuery();
+                const response = await fetch(`/api/admin/orders?${params.toString()}`, {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Không thể tải danh sách đơn hàng. Vui lòng thử lại.");
+                }
+
+                const orders = await response.json();
+                renderRows(orders);
+            } catch (error) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Không tải được dữ liệu.</td></tr>';
+                setError(error.message);
+            }
+        };
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            loadOrders();
+        });
+
+        loadOrders();
+    })();
+</script>
+</body>
+
+</html>

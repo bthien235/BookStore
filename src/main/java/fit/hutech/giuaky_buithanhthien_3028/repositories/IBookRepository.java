@@ -49,4 +49,12 @@ public interface IBookRepository extends
               AND b.stock >= :quantity
             """)
     int deductStockIfEnough(@Param("bookId") Long bookId, @Param("quantity") int quantity);
+
+    @Modifying
+    @Query("""
+            UPDATE Book b
+            SET b.stock = b.stock + :quantity
+            WHERE b.id = :bookId
+            """)
+    int restoreStock(@Param("bookId") Long bookId, @Param("quantity") int quantity);
 }

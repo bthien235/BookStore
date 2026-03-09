@@ -2,7 +2,8 @@ package fit.hutech.giuaky_buithanhthien_3028.controllers;
 
 import fit.hutech.giuaky_buithanhthien_3028.entities.Invoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
-import fit.hutech.giuaky_buithanhthien_3028.repositories.IInvoiceRepository;
+import fit.hutech.giuaky_buithanhthien_3028.enums.OrderStatus;
+import fit.hutech.giuaky_buithanhthien_3028.services.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -10,7 +11,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -19,17 +22,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderController {
 
-    private final IInvoiceRepository invoiceRepository;
+    private final OrderService orderService;
 
     @GetMapping
     public String listOrders(Model model) {
-        // Lấy user hiện tại từ SecurityContext
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User currentUser = (User) authentication.getPrincipal();
-        
-        // Chỉ lấy đơn hàng của user hiện tại
-        List<Invoice> invoices = invoiceRepository.findByUserIdOrderByInvoiceDateDesc(currentUser.getId());
+
+        List<Invoice> invoices = orderService.getOrdersByUser(currentUser.getId());
         model.addAttribute("invoices", invoices);
+        model.addAttribute("orderStatuses", OrderStatus.values());
         return "book/order-list";
     }
 
@@ -37,16 +39,24 @@ public class OrderController {
     public String viewOrderDetail(@PathVariable String id, Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User currentUser = (User) authentication.getPrincipal();
-        
-        Invoice invoice = invoiceRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
-        
-        // Kiểm tra đơn hàng có thuộc về user hiện tại không
-        if (invoice.getUser() == null || !invoice.getUser().getId().equals(currentUser.getId())) {
-            throw new RuntimeException("You don't have permission to view this order");
-        }
-        
+
+        Invoice invoice = orderService.getOrderOfUser(id, currentUser.getId());
         model.addAttribute("invoice", invoice);
+        model.addAttribute("timeline", orderService.getStatusTimeline(id));
+        model.addAttribute("canCancel", orderService.getAllowedTransitions(invoice).contains(OrderStatus.CANCELED));
         return "book/order-detail";
+    }
+
+    @PostMapping("/{id}/cancel")
+    public String cancelOrder(@PathVariable String id, RedirectAttributes redirectAttributes) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User currentUser = (User) authentication.getPrincipal();
+        try {
+            orderService.cancelOrderByUser(id, currentUser.getId(), currentUser.getUsername());
+            redirectAttributes.addFlashAttribute("orderMessage", "Đã hủy đơn hàng thành công.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("orderError", e.getMessage());
+        }
+        return "redirect:/orders/" + id;
     }
 }

@@ -57,6 +57,8 @@ public class SecurityConfig {
                 .permitAll()
                 .requestMatchers("/books/edit/**", "/books/add", "/books/delete")
                 .hasAnyAuthority("ADMIN")
+                .requestMatchers("/admin/orders", "/admin/orders/**")
+                .hasAnyAuthority("ADMIN")
                 .requestMatchers("/books", "/books/**", "/cart", "/cart/**", "/orders", "/orders/**")
                 .hasAnyAuthority("ADMIN", "USER")
                 .requestMatchers("/api/**")

@@ -6,6 +6,7 @@ import fit.hutech.giuaky_buithanhthien_3028.entities.Book;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Invoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.ItemInvoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
+import fit.hutech.giuaky_buithanhthien_3028.enums.OrderStatus;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IBookRepository;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IInvoiceRepository;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IItemInvoiceRepository;
@@ -33,6 +34,7 @@ public class CartService {
     private final IInvoiceRepository invoiceRepository;
     private final IItemInvoiceRepository itemInvoiceRepository;
     private final IBookRepository bookRepository;
+    private final OrderService orderService;
 
     public record CartQuantityUpdateResult(boolean adjusted, int appliedQuantity, String message) {
     }
@@ -149,8 +151,10 @@ public class CartService {
         invoice.setPrice(getSumPrice(session));
         invoice.setPaymentMethod("CASH");
         invoice.setPaymentStatus("PAID");
+        invoice.setOrderStatus(OrderStatus.CONFIRMED);
         invoice.setUser(currentUser);
         invoiceRepository.save(invoice);
+        orderService.setInitialStatus(invoice, OrderStatus.CONFIRMED, currentUser.getUsername(), "Đơn hàng tiền mặt đã được tạo.");
 
         cart.getCartItems().forEach(item -> {
             var items = new ItemInvoice();
