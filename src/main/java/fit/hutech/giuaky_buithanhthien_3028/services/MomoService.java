@@ -64,6 +64,7 @@ public class MomoService {
             var itemInvoice = new ItemInvoice();
             itemInvoice.setInvoice(invoice);
             itemInvoice.setQuantity(item.getQuantity());
+            itemInvoice.setUnitPrice(item.getPrice());
             itemInvoice.setBook(bookRepository.findById(item.getBookId()).orElse(null));
             itemInvoiceRepository.save(itemInvoice);
         }

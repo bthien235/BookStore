@@ -75,6 +75,7 @@ public class CartService {
             var items = new ItemInvoice();
             items.setInvoice(invoice);
             items.setQuantity(item.getQuantity());
+            items.setUnitPrice(item.getPrice());
             items.setBook(bookRepository.findById(item.getBookId()).orElse(null));
             itemInvoiceRepository.save(items);
         });

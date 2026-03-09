@@ -18,13 +18,19 @@ public class ItemInvoice {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long Id;
+
     @Column(name = "quantity")
     @Positive(message = "Quantity must be positive")
     private int quantity;
+
+    @Column(name = "unit_price")
+    private Double unitPrice;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "book_id", referencedColumnName = "id")
     @ToString.Exclude
     private Book book;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "invoice_id", referencedColumnName = "id", columnDefinition = "varchar(36)")
     @ToString.Exclude

@@ -12,9 +12,16 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.NotNull;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/books")
@@ -37,18 +44,45 @@ public class BookController {
                                 categoryService.getAllCategories());
                 model.addAttribute("totalPages",
                                 (int) Math.ceil((double) bookService.getTotalBooks() / pageSize));
+                model.addAttribute("keyword", "");
                 return "book/list";
         }
 
         @PostMapping("/add-to-cart")
-        public String addToCart(HttpSession session,
+        public Object addToCart(HttpSession session,
                         @RequestParam long id,
-                        @RequestParam String name,
-                        @RequestParam double price,
-                        @RequestParam(defaultValue = "1") int quantity) {
+                        @RequestParam(defaultValue = "1") int quantity,
+                        @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
+                        RedirectAttributes redirectAttributes) {
+                boolean isAjax = "XMLHttpRequest".equalsIgnoreCase(requestedWith);
+                int safeQuantity = Math.max(1, quantity);
+
+                var bookOpt = bookService.getBookById(id);
+                if (bookOpt.isEmpty()) {
+                        if (isAjax) {
+                                Map<String, Object> body = new HashMap<>();
+                                body.put("success", false);
+                                body.put("message", "Khong tim thay sach.");
+                                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+                        }
+                        redirectAttributes.addFlashAttribute("cartError", "Khong tim thay sach.");
+                        return "redirect:/books";
+                }
+
+                var book = bookOpt.get();
                 var cart = cartService.getCart(session);
-                cart.addItems(new Item(id, name, price, quantity));
+                cart.addItems(new Item(book.getId(), book.getTitle(), book.getPrice(), safeQuantity));
                 cartService.updateCart(session, cart);
+
+                if (isAjax) {
+                        Map<String, Object> body = new HashMap<>();
+                        body.put("success", true);
+                        body.put("message", "Da them vao gio hang.");
+                        body.put("totalQuantity", cartService.getSumQuantity(session));
+                        return ResponseEntity.ok(body);
+                }
+
+                redirectAttributes.addFlashAttribute("cartMessage", "Da them sach vao gio hang.");
                 return "redirect:/books";
         }
 
@@ -106,6 +140,29 @@ public class BookController {
                 model.addAttribute("categories", categoryService.getAllCategories());
                 model.addAttribute("currentPage", 0);
                 model.addAttribute("totalPages", 1);
+                model.addAttribute("keyword", keyword);
                 return "book/list";
+        }
+
+        @GetMapping("/search-suggest")
+        @ResponseBody
+        public List<Map<String, Object>> searchSuggestions(@RequestParam(defaultValue = "") String keyword) {
+                String safeKeyword = keyword == null ? "" : keyword.trim();
+                if (safeKeyword.isEmpty()) {
+                        return List.of();
+                }
+
+                return bookService.searchBook(safeKeyword).stream()
+                                .limit(8)
+                                .map(book -> {
+                                        Map<String, Object> item = new HashMap<>();
+                                        item.put("id", book.getId());
+                                        item.put("title", book.getTitle());
+                                        item.put("author", book.getAuthor());
+                                        item.put("price", book.getPrice());
+                                        item.put("category", book.getCategory() != null ? book.getCategory().getName() : "");
+                                        return item;
+                                })
+                                .collect(Collectors.toList());
         }
 }

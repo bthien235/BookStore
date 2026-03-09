@@ -9,19 +9,99 @@
     <title>My Book List</title>
     <th:block th:replace="~{layout::link-css}"></th:block>
     <th:block th:replace="~{layout::custom-css}"></th:block>
+    <style>
+        .cart-toast-wrap {
+            position: fixed;
+            right: 20px;
+            top: 84px;
+            z-index: 1080;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .cart-toast {
+            min-width: 280px;
+            max-width: 360px;
+            padding: 12px 40px 12px 14px;
+            border-radius: 0;
+            color: #fff;
+            background: #198754;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform: translateX(120%);
+            opacity: 0;
+            transition: transform .35s ease, opacity .35s ease;
+            position: relative;
+        }
+        .cart-toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        .cart-toast.error {
+            background: #dc3545;
+        }
+        .cart-toast-close {
+            position: absolute;
+            right: 10px;
+            top: 8px;
+            border: none;
+            background: transparent;
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .search-box {
+            position: relative;
+            width: 420px;
+            max-width: 100%;
+        }
+        .search-result-box {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 4px);
+            background: #fff;
+            border: 1px solid #dcdcdc;
+            border-radius: 4px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            z-index: 1060;
+            max-height: 320px;
+            overflow-y: auto;
+            display: none;
+        }
+        .search-result-item {
+            display: block;
+            text-decoration: none;
+            color: #111;
+            padding: 10px 12px;
+            border-bottom: 1px solid #efefef;
+        }
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+        .search-result-item:hover {
+            background: #f8f9fa;
+        }
+        .search-meta {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
 </head>
 <body>
 <th:block th:replace="~{layout::header}"></th:block>
+<div id="cartToastWrap" class="cart-toast-wrap"></div>
 <div class="container">
     <div class="row">
         <div class="col-md-12">
             <nav class="navbar navbar-light">
                 <div class="container-fluid">
                     <h1>My Book List</h1>
-                    <form class="d-flex" th:action="@{/books/search}" method="get">
+                    <form class="d-flex search-box" th:action="@{/books/search}" method="get" id="bookSearchForm" autocomplete="off">
                         <input class="form-control me-2" type="search"
-                               placeholder="Search" aria-label="Search" name="keyword">
+                               placeholder="Search" aria-label="Search" name="keyword" id="bookSearchInput" th:value="${keyword}">
                         <button class="btn btn-outline-success" type="submit">Search</button>
+                        <div id="searchResultBox" class="search-result-box"></div>
                     </form>
                 </div>
             </nav>
@@ -56,10 +136,7 @@
                 <form th:action="@{/books/add-to-cart}" method="post" class="d-inline"
                       sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
                     <input type="hidden" name="id" th:value="${book.id}">
-                    <input type="hidden" name="name" th:value="${book.title}">
-                    <input type="hidden" name="price" th:value="${book.price}">
-                    <button type="submit" class="btn btn-success"
-                            onclick="return confirm('Are you sure you want to add this book to cart?')">
+                    <button type="submit" class="btn btn-success">
                         Add to cart
                     </button>
                 </form>
@@ -85,5 +162,125 @@
     </div>
 </nav>
 <th:block th:replace="~{layout::footer}"></th:block>
+<script>
+    (function () {
+        const toastWrap = document.getElementById('cartToastWrap');
+
+        function showToast(message, isError) {
+            const toast = document.createElement('div');
+            toast.className = 'cart-toast' + (isError ? ' error' : '');
+            toast.innerHTML = '<span>' + message + '</span><button type="button" class="cart-toast-close" aria-label="Close">X</button>';
+            toastWrap.appendChild(toast);
+
+            const closeBtn = toast.querySelector('.cart-toast-close');
+            closeBtn.addEventListener('click', () => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 200);
+            });
+
+            requestAnimationFrame(() => toast.classList.add('show'));
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 350);
+            }, 2200);
+        }
+
+        document.querySelectorAll('form[action$="/books/add-to-cart"]').forEach((form) => {
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const formData = new FormData(form);
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    const data = await response.json();
+                    showToast(data.message || 'Da them vao gio hang.', !response.ok || !data.success);
+                } catch (error) {
+                    showToast('Khong the them vao gio hang. Vui long thu lai.', true);
+                }
+            });
+        });
+
+        const searchInput = document.getElementById('bookSearchInput');
+        const searchResultBox = document.getElementById('searchResultBox');
+        let debounceTimer = null;
+
+        function formatPrice(value) {
+            const number = Number(value || 0);
+            return number.toLocaleString('vi-VN') + ' VND';
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function hideSearchBox() {
+            searchResultBox.style.display = 'none';
+            searchResultBox.innerHTML = '';
+        }
+
+        function renderSearchResults(items) {
+            if (!items || items.length === 0) {
+                searchResultBox.innerHTML = '<div class="search-result-item">Khong co ket qua phu hop</div>';
+                searchResultBox.style.display = 'block';
+                return;
+            }
+
+            searchResultBox.innerHTML = items.map((item) => {
+                const safeTitle = escapeHtml(item.title);
+                const safeAuthor = escapeHtml(item.author);
+                const safeCategory = escapeHtml(item.category);
+                const category = safeCategory ? ` | ${safeCategory}` : '';
+                return `
+                    <a class="search-result-item" href="/books/search?keyword=${encodeURIComponent(item.title)}">
+                        <div><strong>${safeTitle}</strong></div>
+                        <div class="search-meta">${safeAuthor}${category} | ${formatPrice(item.price)}</div>
+                    </a>
+                `;
+            }).join('');
+            searchResultBox.style.display = 'block';
+        }
+
+        searchInput.addEventListener('input', () => {
+            const keyword = searchInput.value.trim();
+            clearTimeout(debounceTimer);
+            if (!keyword) {
+                hideSearchBox();
+                return;
+            }
+
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch('/books/search-suggest?keyword=' + encodeURIComponent(keyword), {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (!response.ok) {
+                        hideSearchBox();
+                        return;
+                    }
+                    const items = await response.json();
+                    renderSearchResults(items);
+                } catch (error) {
+                    hideSearchBox();
+                }
+            }, 250);
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.search-box')) {
+                hideSearchBox();
+            }
+        });
+    })();
+</script>
 </body>
 </html>
