@@ -25,15 +25,18 @@ public class BookService {
     }
 
     public Optional<Book> getBookById(Long id) {
-        return bookRepository.findById(id);
+        return bookRepository.findActiveById(id);
     }
 
     public void addBook(Book book) {
+        if (book.getActive() == null) {
+            book.setActive(true);
+        }
         bookRepository.save(book);
     }
 
     public void updateBook(@NotNull Book book) {
-        Book existingBook = bookRepository.findById(book.getId())
+        Book existingBook = bookRepository.findActiveById(book.getId())
                 .orElse(null);
         Objects.requireNonNull(existingBook).setTitle(book.getTitle());
         existingBook.setAuthor(book.getAuthor());
@@ -44,7 +47,10 @@ public class BookService {
     }
 
     public void deleteBookById(Long id) {
-        bookRepository.deleteById(id);
+        Book existingBook = bookRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("ID sách không hợp lệ: " + id));
+        existingBook.setActive(false);
+        bookRepository.save(existingBook);
     }
 
     public List<Book> searchBook(String keyword) {
@@ -52,6 +58,6 @@ public class BookService {
     }
 
     public long getTotalBooks() {
-        return bookRepository.count();
+        return bookRepository.countActiveBooks();
     }
 }

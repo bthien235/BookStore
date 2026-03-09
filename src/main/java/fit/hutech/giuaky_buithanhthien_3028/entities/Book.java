@@ -27,6 +27,10 @@ public class Book {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    @Builder.Default
+    @Column(name = "active")
+    private Boolean active = true;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", referencedColumnName = "id")
     @ToString.Exclude

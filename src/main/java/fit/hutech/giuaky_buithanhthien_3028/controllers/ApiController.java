@@ -7,6 +7,7 @@ import fit.hutech.giuaky_buithanhthien_3028.viewmodels.BookGetVm;
 import fit.hutech.giuaky_buithanhthien_3028.viewmodels.BookPostVm;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -40,8 +41,12 @@ public class ApiController {
 
     @DeleteMapping("/books/{id}")
     public ResponseEntity<Void> deleteBookById(@PathVariable Long id) {
-        bookService.deleteBookById(id);
-        return ResponseEntity.ok().build();
+        try {
+            bookService.deleteBookById(id);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
     }
 
     @GetMapping("/books/search")
@@ -69,7 +74,7 @@ public class ApiController {
     @PutMapping("/books/{id}")
     public ResponseEntity<BookGetVm> updateBook(@PathVariable Long id, @Valid @RequestBody BookPostVm bookPostVm) {
         Book existingBook = bookService.getBookById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid book Id:" + id));
+                .orElseThrow(() -> new IllegalArgumentException("ID sách không hợp lệ: " + id));
         existingBook.setTitle(bookPostVm.title());
         existingBook.setAuthor(bookPostVm.author());
         existingBook.setPrice(bookPostVm.price());

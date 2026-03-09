@@ -69,10 +69,10 @@ public class BookController {
                         if (isAjax) {
                                 Map<String, Object> body = new HashMap<>();
                                 body.put("success", false);
-                                body.put("message", "Khong tim thay sach.");
+                                body.put("message", "Không tìm thấy sách.");
                                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
                         }
-                        redirectAttributes.addFlashAttribute("cartError", "Khong tim thay sach.");
+                        redirectAttributes.addFlashAttribute("cartError", "Không tìm thấy sách.");
                         return "redirect:/books";
                 }
 
@@ -84,12 +84,12 @@ public class BookController {
                 if (isAjax) {
                         Map<String, Object> body = new HashMap<>();
                         body.put("success", true);
-                        body.put("message", "Da them vao gio hang.");
+                        body.put("message", "Đã thêm vào giỏ hàng.");
                         body.put("totalQuantity", cartService.getSumQuantity(session));
                         return ResponseEntity.ok(body);
                 }
 
-                redirectAttributes.addFlashAttribute("cartMessage", "Da them sach vao gio hang.");
+                redirectAttributes.addFlashAttribute("cartMessage", "Đã thêm sách vào giỏ hàng.");
                 return "redirect:/books";
         }
 
@@ -120,7 +120,7 @@ public class BookController {
         @GetMapping("/edit/{id}")
         public String showEditForm(@PathVariable Long id, Model model) {
                 Book book = bookService.getBookById(id)
-                                .orElseThrow(() -> new IllegalArgumentException("Invalid book Id:" + id));
+                                .orElseThrow(() -> new IllegalArgumentException("ID sách không hợp lệ: " + id));
                 model.addAttribute("book", book);
                 model.addAttribute("categories", categoryService.getAllCategories());
                 return "book/edit";
@@ -147,8 +147,13 @@ public class BookController {
         }
 
         @GetMapping("/delete/{id}")
-        public String deleteBook(@PathVariable Long id) {
-                bookService.deleteBookById(id);
+        public String deleteBook(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+                try {
+                        bookService.deleteBookById(id);
+                        redirectAttributes.addFlashAttribute("bookMessage", "Đã ẩn sách khỏi danh sách bán.");
+                } catch (IllegalArgumentException e) {
+                        redirectAttributes.addFlashAttribute("bookError", e.getMessage());
+                }
                 return "redirect:/books";
         }
 
@@ -222,7 +227,7 @@ public class BookController {
                         Files.copy(imageFile.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
                         return "/uploads/" + generatedName;
                 } catch (IOException e) {
-                        throw new RuntimeException("Khong the upload anh", e);
+                        throw new RuntimeException("Không thể tải ảnh lên", e);
                 }
         }
 }

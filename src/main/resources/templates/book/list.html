@@ -100,6 +100,8 @@
 <th:block th:replace="~{layout::header}"></th:block>
 <div id="cartToastWrap" class="cart-toast-wrap"></div>
 <div class="container">
+    <div th:if="${bookError}" class="alert alert-danger mt-3" th:text="${bookError}"></div>
+    <div th:if="${bookMessage}" class="alert alert-success mt-3" th:text="${bookMessage}"></div>
     <div class="row">
         <div class="col-md-12">
             <nav class="navbar navbar-light">
@@ -134,7 +136,7 @@
             <td>
                 <img th:if="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}"
                      th:src="${book.imageUrl}" alt="Book image" class="book-thumb">
-                <span th:unless="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}" class="text-muted">No image</span>
+                <span th:unless="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}" class="text-muted">Không có ảnh</span>
             </td>
             <td th:text="${book.title}"></td>
             <td th:text="${book.author}"></td>
@@ -214,9 +216,9 @@
                         }
                     });
                     const data = await response.json();
-                    showToast(data.message || 'Da them vao gio hang.', !response.ok || !data.success);
+                    showToast(data.message || 'Đã thêm vào giỏ hàng.', !response.ok || !data.success);
                 } catch (error) {
-                    showToast('Khong the them vao gio hang. Vui long thu lai.', true);
+                    showToast('Không thể thêm vào giỏ hàng. Vui lòng thử lại.', true);
                 }
             });
         });
@@ -246,7 +248,7 @@
 
         function renderSearchResults(items) {
             if (!items || items.length === 0) {
-                searchResultBox.innerHTML = '<div class="search-result-item">Khong co ket qua phu hop</div>';
+                searchResultBox.innerHTML = '<div class="search-result-item">Không có kết quả phù hợp</div>';
                 searchResultBox.style.display = 'block';
                 return;
             }
