@@ -93,6 +93,39 @@ public class BookController {
 
         var book = bookOpt.get();
         var cart = cartService.getCart(session);
+        int stock = book.getStock() == null ? 0 : book.getStock();
+        int currentQuantityInCart = cart.getCartItems().stream()
+                .filter(item -> Long.valueOf(id).equals(item.getBookId()))
+                .mapToInt(Item::getQuantity)
+                .sum();
+
+        if (stock <= 0) {
+            String message = "Sách hiện đã hết hàng.";
+            if (isAjax) {
+                Map<String, Object> body = new HashMap<>();
+                body.put("success", false);
+                body.put("message", message);
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+            }
+            redirectAttributes.addFlashAttribute("cartError", message);
+            return "redirect:/books";
+        }
+
+        if (currentQuantityInCart + safeQuantity > stock) {
+            int maxCanAdd = Math.max(stock - currentQuantityInCart, 0);
+            String message = maxCanAdd > 0
+                    ? "Số lượng vượt tồn kho. Bạn chỉ có thể thêm tối đa " + maxCanAdd + " quyển nữa."
+                    : "Số lượng trong giỏ đã đạt giới hạn tồn kho.";
+            if (isAjax) {
+                Map<String, Object> body = new HashMap<>();
+                body.put("success", false);
+                body.put("message", message);
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+            }
+            redirectAttributes.addFlashAttribute("cartError", message);
+            return "redirect:/books";
+        }
+
         cart.addItems(new Item(book.getId(), book.getTitle(), book.getPrice(), safeQuantity));
         cartService.updateCart(session, cart);
 

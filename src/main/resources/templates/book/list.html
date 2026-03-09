@@ -94,6 +94,27 @@
             border-radius: 4px;
             background: #f8f9fa;
         }
+        .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .stock-badge.in-stock {
+            background: #e7f8ed;
+            color: #198754;
+        }
+        .stock-badge.low-stock {
+            background: #fff4dc;
+            color: #996b00;
+        }
+        .stock-badge.out-stock {
+            background: #fde7ea;
+            color: #b02a37;
+        }
     </style>
 </head>
 <body>
@@ -102,6 +123,8 @@
 <div class="container">
     <div th:if="${bookError}" class="alert alert-danger mt-3" th:text="${bookError}"></div>
     <div th:if="${bookMessage}" class="alert alert-success mt-3" th:text="${bookMessage}"></div>
+    <div th:if="${cartError}" class="alert alert-danger mt-3" th:text="${cartError}"></div>
+    <div th:if="${cartMessage}" class="alert alert-success mt-3" th:text="${cartMessage}"></div>
     <div class="row">
         <div class="col-md-12">
             <nav class="navbar navbar-light">
@@ -142,7 +165,11 @@
             <td th:text="${book.title}"></td>
             <td th:text="${book.author}"></td>
             <td th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
-            <td th:text="${book.stock}"></td>
+            <td>
+                <div th:if="${book.stock != null and book.stock > 5}" class="stock-badge in-stock">Còn hàng (<span th:text="${book.stock}"></span>)</div>
+                <div th:if="${book.stock != null and book.stock > 0 and book.stock <= 5}" class="stock-badge low-stock">Sắp hết (<span th:text="${book.stock}"></span>)</div>
+                <div th:if="${book.stock == null or book.stock <= 0}" class="stock-badge out-stock">Hết hàng</div>
+            </td>
             <td th:text="${book.category.name}"></td>
             <td>
                 <a class="btn btn-primary"
@@ -155,7 +182,7 @@
                 <form th:action="@{/books/add-to-cart}" method="post" class="d-inline"
                       sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
                     <input type="hidden" name="id" th:value="${book.id}">
-                    <button type="submit" class="btn btn-success">
+                    <button type="submit" class="btn btn-success" th:disabled="${book.stock == null or book.stock <= 0}">
                         Add to cart
                     </button>
                 </form>

@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.stereotype.Repository;
@@ -38,4 +39,14 @@ public interface IBookRepository extends
 
     @Query("SELECT COUNT(b) FROM Book b WHERE b.active = true OR b.active IS NULL")
     long countActiveBooks();
+
+    @Modifying
+    @Query("""
+            UPDATE Book b
+            SET b.stock = b.stock - :quantity
+            WHERE b.id = :bookId
+              AND (b.active = true OR b.active IS NULL)
+              AND b.stock >= :quantity
+            """)
+    int deductStockIfEnough(@Param("bookId") Long bookId, @Param("quantity") int quantity);
 }
