@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 public class PricingService {
     private final IVoucherRepository voucherRepository;
     private final IVoucherUsageRepository voucherUsageRepository;
+    private final GhnLocationService ghnLocationService;
 
     @Value("${checkout.shipping.free-threshold:500000}")
     private BigDecimal freeShippingThreshold;
@@ -40,6 +41,27 @@ public class PricingService {
 
     @Value("${checkout.shipping.main-cities:ho chi minh,ha noi}")
     private String mainCitiesConfig;
+
+    @Value("${checkout.shipping.same-district-fee:15000}")
+    private BigDecimal sameDistrictShippingFee;
+
+    @Value("${checkout.shipping.same-province-fee:25000}")
+    private BigDecimal sameProvinceShippingFee;
+
+    @Value("${checkout.shipping.other-province-fee:35000}")
+    private BigDecimal otherProvinceShippingFee;
+
+    @Value("${ghn.shop.province-id:0}")
+    private Integer shopProvinceId;
+
+    @Value("${ghn.shop.district-id:0}")
+    private Integer shopDistrictId;
+
+    @Value("${ghn.shipping.fallback-on-error:true}")
+    private boolean ghnFallbackOnError;
+
+    @Value("${ghn.shipping.weight-per-item:300}")
+    private Integer ghnWeightPerItem;
 
     public record CheckoutPricing(
             BigDecimal subtotal,
@@ -83,7 +105,7 @@ public class PricingService {
                         .multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
 
-        BigDecimal shippingFee = calculateShippingFee(subtotal, address.getCity());
+        BigDecimal shippingFee = calculateShippingFee(subtotal, address, cart);
         Voucher voucher = resolveVoucher(voucherCode, subtotal, userId);
         BigDecimal discountAmount = voucher == null ? BigDecimal.ZERO : calculateDiscount(voucher, subtotal);
         BigDecimal finalTotal = normalizeMoney(subtotal.add(shippingFee).subtract(discountAmount));
@@ -134,9 +156,24 @@ public class PricingService {
         voucherUsageRepository.deleteByInvoiceId(invoiceId);
     }
 
-    private BigDecimal calculateShippingFee(BigDecimal subtotal, String city) {
+    private BigDecimal calculateShippingFee(BigDecimal subtotal, Address address, Cart cart) {
         if (subtotal.compareTo(safeMoney(freeShippingThreshold)) >= 0) {
             return BigDecimal.ZERO;
+        }
+
+        BigDecimal ghnFee = tryCalculateByGhn(subtotal, address, cart);
+        if (ghnFee != null) {
+            return ghnFee;
+        }
+
+        if (canUseGhnZonePricing(address)) {
+            if (address.getDistrictId().equals(shopDistrictId)) {
+                return safeMoney(sameDistrictShippingFee);
+            }
+            if (address.getProvinceId().equals(shopProvinceId)) {
+                return safeMoney(sameProvinceShippingFee);
+            }
+            return safeMoney(otherProvinceShippingFee);
         }
 
         Set<String> mainCities = Arrays.stream(mainCitiesConfig.split(","))
@@ -144,9 +181,61 @@ public class PricingService {
                 .filter(value -> !value.isBlank())
                 .collect(Collectors.toSet());
 
-        String normalizedCity = city == null ? "" : city.trim().toLowerCase(Locale.ROOT);
+        String normalizedCity = address == null || address.getCity() == null
+                ? ""
+                : address.getCity().trim().toLowerCase(Locale.ROOT);
         boolean isMainCity = mainCities.stream().anyMatch(normalizedCity::contains);
         return isMainCity ? safeMoney(mainCityShippingFee) : safeMoney(defaultShippingFee);
+    }
+
+    private boolean canUseGhnZonePricing(Address address) {
+        return address != null
+                && address.getProvinceId() != null
+                && address.getDistrictId() != null
+                && shopProvinceId != null
+                && shopDistrictId != null
+                && shopProvinceId > 0
+                && shopDistrictId > 0;
+    }
+
+    private BigDecimal tryCalculateByGhn(BigDecimal subtotal, Address address, Cart cart) {
+        if (!canCallGhnFee(address)) {
+            return null;
+        }
+
+        try {
+            int estimatedWeight = estimateWeight(cart);
+            return normalizeMoney(ghnLocationService.calculateShippingFee(
+                    shopDistrictId,
+                    address.getWardCode(),
+                    address.getDistrictId(),
+                    safeMoney(subtotal),
+                    estimatedWeight
+            ));
+        } catch (IllegalArgumentException e) {
+            if (ghnFallbackOnError) {
+                return null;
+            }
+            throw e;
+        }
+    }
+
+    private boolean canCallGhnFee(Address address) {
+        return address != null
+                && address.getDistrictId() != null
+                && address.getDistrictId() > 0
+                && address.getWardCode() != null
+                && !address.getWardCode().isBlank()
+                && shopDistrictId != null
+                && shopDistrictId > 0;
+    }
+
+    private int estimateWeight(Cart cart) {
+        int unitWeight = ghnWeightPerItem == null || ghnWeightPerItem <= 0 ? 300 : ghnWeightPerItem;
+        int quantity = cart == null ? 1 : Math.max(1, cart.getCartItems().stream()
+                .mapToInt(item -> Math.max(item.getQuantity(), 0))
+                .sum());
+        return Math.max(unitWeight * quantity, 100);
     }
 
     private Voucher resolveVoucher(String voucherCode, BigDecimal subtotal, Long userId) {

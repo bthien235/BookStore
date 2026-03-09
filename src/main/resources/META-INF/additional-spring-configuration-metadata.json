@@ -49,6 +49,111 @@
       "name": "jwt.signer-key",
       "type": "java.lang.String",
       "description": "HMAC signer secret for JWT"
+    },
+    {
+      "name": "checkout.shipping.free-threshold",
+      "type": "java.math.BigDecimal",
+      "description": "Order subtotal threshold for free shipping."
+    },
+    {
+      "name": "checkout.shipping.default-fee",
+      "type": "java.math.BigDecimal",
+      "description": "Fallback shipping fee for non-main cities."
+    },
+    {
+      "name": "checkout.shipping.main-city-fee",
+      "type": "java.math.BigDecimal",
+      "description": "Fallback shipping fee for configured main cities."
+    },
+    {
+      "name": "checkout.shipping.main-cities",
+      "type": "java.lang.String",
+      "description": "Comma-separated list of city keywords used for fallback shipping."
+    },
+    {
+      "name": "checkout.shipping.same-district-fee",
+      "type": "java.math.BigDecimal",
+      "description": "Fallback shipping fee for same-district deliveries."
+    },
+    {
+      "name": "checkout.shipping.same-province-fee",
+      "type": "java.math.BigDecimal",
+      "description": "Fallback shipping fee for same-province deliveries."
+    },
+    {
+      "name": "checkout.shipping.other-province-fee",
+      "type": "java.math.BigDecimal",
+      "description": "Fallback shipping fee for inter-province deliveries."
+    },
+    {
+      "name": "ghn.token",
+      "type": "java.lang.String",
+      "description": "GHN API token."
+    },
+    {
+      "name": "ghn.api-base-url",
+      "type": "java.lang.String",
+      "description": "GHN API base URL."
+    },
+    {
+      "name": "ghn.shop.id",
+      "type": "java.lang.Integer",
+      "description": "GHN Shop ID."
+    },
+    {
+      "name": "ghn.shop.province-id",
+      "type": "java.lang.Integer",
+      "description": "Shop pickup province id used for fallback zoning."
+    },
+    {
+      "name": "ghn.shop.district-id",
+      "type": "java.lang.Integer",
+      "description": "Shop pickup district id used for fee calculation."
+    },
+    {
+      "name": "ghn.shipping.from-ward-code",
+      "type": "java.lang.String",
+      "description": "Shop pickup ward code."
+    },
+    {
+      "name": "ghn.shipping.service-id",
+      "type": "java.lang.Integer",
+      "description": "GHN shipping service id."
+    },
+    {
+      "name": "ghn.shipping.service-type-id",
+      "type": "java.lang.Integer",
+      "description": "GHN shipping service type id."
+    },
+    {
+      "name": "ghn.shipping.default-weight",
+      "type": "java.lang.Integer",
+      "description": "Default package weight in grams."
+    },
+    {
+      "name": "ghn.shipping.default-length",
+      "type": "java.lang.Integer",
+      "description": "Default package length in cm."
+    },
+    {
+      "name": "ghn.shipping.default-width",
+      "type": "java.lang.Integer",
+      "description": "Default package width in cm."
+    },
+    {
+      "name": "ghn.shipping.default-height",
+      "type": "java.lang.Integer",
+      "description": "Default package height in cm."
+    },
+    {
+      "name": "ghn.shipping.weight-per-item",
+      "type": "java.lang.Integer",
+      "description": "Estimated shipping weight per cart item (grams)."
+    },
+    {
+      "name": "ghn.shipping.fallback-on-error",
+      "type": "java.lang.Boolean",
+      "description": "Whether to fallback to local shipping rules if GHN fee API fails."
     }
   ]
 }

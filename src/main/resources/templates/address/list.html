@@ -61,7 +61,7 @@
             <div class="card mb-3">
                 <div class="card-header">Thêm địa chỉ mới</div>
                 <div class="card-body">
-                    <form th:action="@{/addresses}" th:object="${addressForm}" method="post">
+                    <form th:action="@{/addresses}" th:object="${addressForm}" method="post" data-address-form="true">
                         <input type="hidden" name="fromCheckout" th:value="${fromCheckout}">
 
                         <div class="mb-2">
@@ -83,22 +83,26 @@
                         </div>
 
                         <div class="mb-2">
-                            <label class="form-label">Phường/Xã</label>
-                            <input class="form-control" th:field="*{ward}">
-                            <div class="text-danger small" th:errors="*{ward}"></div>
+                            <label class="form-label">Tỉnh/Thành phố</label>
+                            <select class="form-select js-province" th:field="*{provinceId}" th:attr="data-initial=*{provinceId}"></select>
+                            <div class="text-danger small" th:errors="*{provinceId}"></div>
                         </div>
 
                         <div class="mb-2">
                             <label class="form-label">Quận/Huyện</label>
-                            <input class="form-control" th:field="*{district}">
-                            <div class="text-danger small" th:errors="*{district}"></div>
+                            <select class="form-select js-district" th:field="*{districtId}" th:attr="data-initial=*{districtId}"></select>
+                            <div class="text-danger small" th:errors="*{districtId}"></div>
                         </div>
 
                         <div class="mb-2">
-                            <label class="form-label">Tỉnh/Thành phố</label>
-                            <input class="form-control" th:field="*{city}">
-                            <div class="text-danger small" th:errors="*{city}"></div>
+                            <label class="form-label">Phường/Xã</label>
+                            <select class="form-select js-ward" th:field="*{wardCode}" th:attr="data-initial=*{wardCode}"></select>
+                            <div class="text-danger small" th:errors="*{wardCode}"></div>
                         </div>
+
+                        <input type="hidden" th:field="*{city}" class="js-city-name">
+                        <input type="hidden" th:field="*{district}" class="js-district-name">
+                        <input type="hidden" th:field="*{ward}" class="js-ward-name">
 
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" th:field="*{isDefault}">
@@ -113,7 +117,7 @@
             <div class="card" th:if="${editAddress != null}">
                 <div class="card-header">Chỉnh sửa địa chỉ</div>
                 <div class="card-body">
-                    <form th:action="@{/addresses/{id}/update(id=${editAddress.id})}" th:object="${editAddress}" method="post">
+                    <form th:action="@{/addresses/{id}/update(id=${editAddress.id})}" th:object="${editAddress}" method="post" data-address-form="true">
                         <input type="hidden" name="fromCheckout" th:value="${fromCheckout}">
 
                         <div class="mb-2">
@@ -135,22 +139,26 @@
                         </div>
 
                         <div class="mb-2">
-                            <label class="form-label">Phường/Xã</label>
-                            <input class="form-control" th:field="*{ward}">
-                            <div class="text-danger small" th:errors="*{ward}"></div>
+                            <label class="form-label">Tỉnh/Thành phố</label>
+                            <select class="form-select js-province" th:field="*{provinceId}" th:attr="data-initial=*{provinceId}"></select>
+                            <div class="text-danger small" th:errors="*{provinceId}"></div>
                         </div>
 
                         <div class="mb-2">
                             <label class="form-label">Quận/Huyện</label>
-                            <input class="form-control" th:field="*{district}">
-                            <div class="text-danger small" th:errors="*{district}"></div>
+                            <select class="form-select js-district" th:field="*{districtId}" th:attr="data-initial=*{districtId}"></select>
+                            <div class="text-danger small" th:errors="*{districtId}"></div>
                         </div>
 
                         <div class="mb-2">
-                            <label class="form-label">Tỉnh/Thành phố</label>
-                            <input class="form-control" th:field="*{city}">
-                            <div class="text-danger small" th:errors="*{city}"></div>
+                            <label class="form-label">Phường/Xã</label>
+                            <select class="form-select js-ward" th:field="*{wardCode}" th:attr="data-initial=*{wardCode}"></select>
+                            <div class="text-danger small" th:errors="*{wardCode}"></div>
                         </div>
+
+                        <input type="hidden" th:field="*{city}" class="js-city-name">
+                        <input type="hidden" th:field="*{district}" class="js-district-name">
+                        <input type="hidden" th:field="*{ward}" class="js-ward-name">
 
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" th:field="*{isDefault}">
@@ -166,5 +174,121 @@
 </div>
 
 <th:block th:replace="~{layout::footer}"></th:block>
+<script>
+    async function readJson(url) {
+        const response = await fetch(url, {headers: {"X-Requested-With": "XMLHttpRequest"}});
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message || "Không thể tải dữ liệu địa chỉ GHN.");
+        }
+        return data;
+    }
+
+    function buildOptions(selectEl, items, selected, placeholder) {
+        selectEl.innerHTML = "";
+        const first = document.createElement("option");
+        first.value = "";
+        first.textContent = placeholder;
+        selectEl.appendChild(first);
+
+        items.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item.id;
+            option.textContent = item.name;
+            if (String(item.id) === String(selected || "")) {
+                option.selected = true;
+            }
+            selectEl.appendChild(option);
+        });
+    }
+
+    function assignNameFields(form) {
+        const provinceSelect = form.querySelector(".js-province");
+        const districtSelect = form.querySelector(".js-district");
+        const wardSelect = form.querySelector(".js-ward");
+        const cityInput = form.querySelector(".js-city-name");
+        const districtInput = form.querySelector(".js-district-name");
+        const wardInput = form.querySelector(".js-ward-name");
+
+        cityInput.value = provinceSelect.selectedIndex > 0 ? provinceSelect.options[provinceSelect.selectedIndex].text : "";
+        districtInput.value = districtSelect.selectedIndex > 0 ? districtSelect.options[districtSelect.selectedIndex].text : "";
+        wardInput.value = wardSelect.selectedIndex > 0 ? wardSelect.options[wardSelect.selectedIndex].text : "";
+    }
+
+    async function initAddressForm(form) {
+        const provinceSelect = form.querySelector(".js-province");
+        const districtSelect = form.querySelector(".js-district");
+        const wardSelect = form.querySelector(".js-ward");
+
+        const initialProvince = provinceSelect.getAttribute("data-initial") || "";
+        const initialDistrict = districtSelect.getAttribute("data-initial") || "";
+        const initialWard = wardSelect.getAttribute("data-initial") || "";
+
+        buildOptions(provinceSelect, [], "", "Chọn tỉnh/thành phố");
+        buildOptions(districtSelect, [], "", "Chọn quận/huyện");
+        buildOptions(wardSelect, [], "", "Chọn phường/xã");
+
+        const provinces = await readJson("/addresses/ghn/provinces");
+        buildOptions(provinceSelect, provinces, initialProvince, "Chọn tỉnh/thành phố");
+
+        const loadDistricts = async (selectedDistrict, selectedWard) => {
+            const provinceId = provinceSelect.value;
+            if (!provinceId) {
+                buildOptions(districtSelect, [], "", "Chọn quận/huyện");
+                buildOptions(wardSelect, [], "", "Chọn phường/xã");
+                assignNameFields(form);
+                return;
+            }
+            const districts = await readJson(`/addresses/ghn/districts?provinceId=${provinceId}`);
+            buildOptions(districtSelect, districts, selectedDistrict, "Chọn quận/huyện");
+            await loadWards(selectedWard || "");
+        };
+
+        const loadWards = async (selectedWard) => {
+            const districtId = districtSelect.value;
+            if (!districtId) {
+                buildOptions(wardSelect, [], "", "Chọn phường/xã");
+                assignNameFields(form);
+                return;
+            }
+            const wards = await readJson(`/addresses/ghn/wards?districtId=${districtId}`);
+            buildOptions(wardSelect, wards, selectedWard, "Chọn phường/xã");
+            assignNameFields(form);
+        };
+
+        provinceSelect.addEventListener("change", async () => {
+            await loadDistricts("", "");
+            assignNameFields(form);
+        });
+
+        districtSelect.addEventListener("change", async () => {
+            await loadWards("");
+            assignNameFields(form);
+        });
+
+        wardSelect.addEventListener("change", () => assignNameFields(form));
+
+        if (initialProvince) {
+            await loadDistricts(initialDistrict, initialWard);
+        }
+
+        assignNameFields(form);
+    }
+
+    window.addEventListener("load", async () => {
+        const forms = Array.from(document.querySelectorAll("form[data-address-form='true']"));
+        for (const form of forms) {
+            try {
+                await initAddressForm(form);
+            } catch (error) {
+                console.error(error);
+                const alertBox = document.createElement("div");
+                alertBox.className = "alert alert-danger mt-2";
+                alertBox.textContent = error.message || "Không thể tải danh mục địa chỉ GHN.";
+                form.prepend(alertBox);
+            }
+        }
+    });
+</script>
 </body>
 </html>

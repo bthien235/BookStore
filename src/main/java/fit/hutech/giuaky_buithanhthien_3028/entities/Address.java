@@ -36,8 +36,17 @@ public class Address {
     @Column(name = "ward", length = 120)
     private String ward;
 
+    @Column(name = "ward_code", length = 32)
+    private String wardCode;
+
+    @Column(name = "district_id")
+    private Integer districtId;
+
     @Column(name = "district", nullable = false, length = 120)
     private String district;
+
+    @Column(name = "province_id")
+    private Integer provinceId;
 
     @Column(name = "city", nullable = false, length = 120)
     private String city;

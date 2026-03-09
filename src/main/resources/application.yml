@@ -52,3 +52,23 @@ checkout:
     default-fee: ${CHECKOUT_DEFAULT_SHIPPING_FEE:30000}
     main-city-fee: ${CHECKOUT_MAIN_CITY_SHIPPING_FEE:20000}
     main-cities: ${CHECKOUT_MAIN_CITIES:ho chi minh,ha noi}
+    same-district-fee: ${CHECKOUT_SAME_DISTRICT_SHIPPING_FEE:15000}
+    same-province-fee: ${CHECKOUT_SAME_PROVINCE_SHIPPING_FEE:25000}
+    other-province-fee: ${CHECKOUT_OTHER_PROVINCE_SHIPPING_FEE:35000}
+ghn:
+  token: ${GHN_TOKEN:}
+  shop:
+    id: ${GHN_SHOP_ID:}
+    province-id: ${GHN_SHOP_PROVINCE_ID:}
+    district-id: ${GHN_SHOP_DISTRICT_ID:}
+  api-base-url: ${GHN_API_BASE_URL:}
+  shipping:
+    from-ward-code: ${GHN_FROM_WARD_CODE:}
+    service-id: ${GHN_SERVICE_ID:}
+    service-type-id: ${GHN_SERVICE_TYPE_ID:2}
+    default-weight: ${GHN_DEFAULT_WEIGHT:500}
+    default-length: ${GHN_DEFAULT_LENGTH:20}
+    default-width: ${GHN_DEFAULT_WIDTH:15}
+    default-height: ${GHN_DEFAULT_HEIGHT:10}
+    weight-per-item: ${GHN_WEIGHT_PER_ITEM:300}
+    fallback-on-error: ${GHN_FALLBACK_ON_ERROR:true}

@@ -40,7 +40,10 @@ public class AddressService {
                 .phone(form.getPhone().trim())
                 .line1(form.getLine1().trim())
                 .ward(normalizeOptional(form.getWard()))
+                .wardCode(form.getWardCode().trim())
+                .districtId(form.getDistrictId())
                 .district(form.getDistrict().trim())
+                .provinceId(form.getProvinceId())
                 .city(form.getCity().trim())
                 .build();
 
@@ -60,7 +63,10 @@ public class AddressService {
         address.setPhone(form.getPhone().trim());
         address.setLine1(form.getLine1().trim());
         address.setWard(normalizeOptional(form.getWard()));
+        address.setWardCode(form.getWardCode().trim());
+        address.setDistrictId(form.getDistrictId());
         address.setDistrict(form.getDistrict().trim());
+        address.setProvinceId(form.getProvinceId());
         address.setCity(form.getCity().trim());
 
         if (form.getIsDefault()) {
@@ -98,7 +104,8 @@ public class AddressService {
             throw new IllegalArgumentException("Dữ liệu địa chỉ không hợp lệ.");
         }
         if (isBlank(form.getReceiverName()) || isBlank(form.getPhone()) || isBlank(form.getLine1())
-                || isBlank(form.getDistrict()) || isBlank(form.getCity())) {
+                || isBlank(form.getDistrict()) || isBlank(form.getCity())
+                || isBlank(form.getWardCode()) || form.getDistrictId() == null || form.getProvinceId() == null) {
             throw new IllegalArgumentException("Vui lòng nhập đầy đủ thông tin địa chỉ giao hàng.");
         }
     }

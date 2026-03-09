@@ -2,9 +2,12 @@ package fit.hutech.giuaky_buithanhthien_3028.controllers;
 
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.services.AddressService;
+import fit.hutech.giuaky_buithanhthien_3028.services.GhnLocationService;
 import fit.hutech.giuaky_buithanhthien_3028.viewmodels.AddressFormVm;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -18,6 +21,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class AddressController {
     private final AddressService addressService;
+    private final GhnLocationService ghnLocationService;
 
     @GetMapping
     public String listAddresses(@RequestParam(value = "editId", required = false) Long editId,
@@ -117,5 +121,74 @@ public class AddressController {
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return (User) authentication.getPrincipal();
+    }
+
+    @GetMapping("/ghn/provinces")
+    @ResponseBody
+    public ResponseEntity<?> getGhnProvinces() {
+        try {
+            return ResponseEntity.ok(ghnLocationService.getProvinces().stream()
+                    .map(item -> new LocationOption(item.getProvinceId(), item.getProvinceName()))
+                    .toList());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorVm(e.getMessage()));
+        }
+    }
+
+    @GetMapping("/ghn/districts")
+    @ResponseBody
+    public ResponseEntity<?> getGhnDistricts(@RequestParam Integer provinceId) {
+        try {
+            return ResponseEntity.ok(ghnLocationService.getDistricts(provinceId).stream()
+                    .map(item -> new LocationOption(item.getDistrictId(), item.getDistrictName()))
+                    .toList());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorVm(e.getMessage()));
+        }
+    }
+
+    @GetMapping("/ghn/wards")
+    @ResponseBody
+    public ResponseEntity<?> getGhnWards(@RequestParam Integer districtId) {
+        try {
+            return ResponseEntity.ok(ghnLocationService.getWards(districtId).stream()
+                    .map(item -> new LocationOption(item.getWardCode(), item.getWardName()))
+                    .toList());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorVm(e.getMessage()));
+        }
+    }
+
+    public static class LocationOption {
+        private final Object id;
+        private final String name;
+
+        public LocationOption(Object id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public Object getId() {
+            return id;
+        }
+
+        public String getName() {
+            return name;
+        }
+    }
+
+    public static class ErrorVm {
+        private final String message;
+
+        public ErrorVm(String message) {
+            this.message = message;
+        }
+
+        public String getMessage() {
+            return message;
+        }
     }
 }
