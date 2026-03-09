@@ -14,13 +14,20 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.NotNull;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Controller
@@ -96,11 +103,16 @@ public class BookController {
         @PostMapping("/add")
         public String addBook(@Valid @ModelAttribute Book book,
                         BindingResult result,
+                        @RequestParam(value = "imageMode", defaultValue = "URL") String imageMode,
+                        @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
                         Model model) {
                 if (result.hasErrors()) {
                         model.addAttribute("categories", categoryService.getAllCategories());
                         return "book/add";
                 }
+
+                String resolvedImageUrl = resolveImageSource(book.getImageUrl(), imageFile, imageMode, null);
+                book.setImageUrl(resolvedImageUrl);
                 bookService.addBook(book);
                 return "redirect:/books";
         }
@@ -117,11 +129,19 @@ public class BookController {
         @PostMapping("/edit")
         public String updateBook(@Valid @ModelAttribute Book book,
                         BindingResult result,
+                        @RequestParam(value = "imageMode", defaultValue = "URL") String imageMode,
+                        @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
                         Model model) {
                 if (result.hasErrors()) {
                         model.addAttribute("categories", categoryService.getAllCategories());
                         return "book/edit";
                 }
+
+                String existingImageUrl = bookService.getBookById(book.getId())
+                                .map(Book::getImageUrl)
+                                .orElse(null);
+                String resolvedImageUrl = resolveImageSource(book.getImageUrl(), imageFile, imageMode, existingImageUrl);
+                book.setImageUrl(resolvedImageUrl);
                 bookService.updateBook(book);
                 return "redirect:/books";
         }
@@ -164,5 +184,45 @@ public class BookController {
                                         return item;
                                 })
                                 .collect(Collectors.toList());
+        }
+
+        private String resolveImageSource(String imageUrl, MultipartFile imageFile, String imageMode, String fallbackImageUrl) {
+                String mode = imageMode == null ? "URL" : imageMode.trim().toUpperCase();
+                boolean hasUpload = imageFile != null && !imageFile.isEmpty();
+                boolean hasUrl = imageUrl != null && !imageUrl.trim().isEmpty();
+
+                if ("UPLOAD".equals(mode)) {
+                        if (hasUpload) {
+                                return saveImage(imageFile);
+                        }
+                        return fallbackImageUrl;
+                }
+
+                if (hasUrl) {
+                        return imageUrl.trim();
+                }
+                return fallbackImageUrl;
+        }
+
+        private String saveImage(MultipartFile imageFile) {
+                try {
+                        Path uploadDir = Paths.get("uploads");
+                        if (!Files.exists(uploadDir)) {
+                                Files.createDirectories(uploadDir);
+                        }
+
+                        String originalName = imageFile.getOriginalFilename();
+                        String extension = "";
+                        if (originalName != null && originalName.contains(".")) {
+                                extension = originalName.substring(originalName.lastIndexOf('.'));
+                        }
+
+                        String generatedName = UUID.randomUUID() + extension;
+                        Path targetPath = uploadDir.resolve(generatedName);
+                        Files.copy(imageFile.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+                        return "/uploads/" + generatedName;
+                } catch (IOException e) {
+                        throw new RuntimeException("Khong the upload anh", e);
+                }
         }
 }

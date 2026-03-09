@@ -38,6 +38,7 @@ public class BookService {
         Objects.requireNonNull(existingBook).setTitle(book.getTitle());
         existingBook.setAuthor(book.getAuthor());
         existingBook.setPrice(book.getPrice());
+        existingBook.setImageUrl(book.getImageUrl());
         existingBook.setCategory(book.getCategory());
         bookRepository.save(existingBook);
     }

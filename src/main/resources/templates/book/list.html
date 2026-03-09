@@ -86,6 +86,14 @@
             font-size: 12px;
             color: #666;
         }
+        .book-thumb {
+            width: 56px;
+            height: 80px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: #f8f9fa;
+        }
     </style>
 </head>
 <body>
@@ -107,10 +115,12 @@
             </nav>
         </div>
     </div>
+    <div class="table-responsive">
     <table class="table">
         <thead>
         <tr>
             <th><a th:href="@{/books(pageNo=${currentPage}, sortBy='id')}">Id</a></th>
+            <th>Image</th>
             <th><a th:href="@{/books(pageNo=${currentPage}, sortBy='title')}">Title</a></th>
             <th><a th:href="@{/books(pageNo=${currentPage}, sortBy='author')}">Author</a></th>
             <th><a th:href="@{/books(pageNo=${currentPage}, sortBy='price')}">Price</a></th>
@@ -121,11 +131,16 @@
         <tbody>
         <tr th:each="book : ${books}">
             <td th:text="${book.id}"></td>
+            <td>
+                <img th:if="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}"
+                     th:src="${book.imageUrl}" alt="Book image" class="book-thumb">
+                <span th:unless="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}" class="text-muted">No image</span>
+            </td>
             <td th:text="${book.title}"></td>
             <td th:text="${book.author}"></td>
             <td th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
             <td th:text="${book.category.name}"></td>
-            <td colspan="2">
+            <td>
                 <a class="btn btn-primary"
                    sec:authorize="hasAnyAuthority('ADMIN')"
                    th:href="@{/books/edit/{id}(id=${book.id})}">Edit</a>
@@ -144,8 +159,8 @@
         </tr>
         </tbody>
     </table>
-</div>
-<nav aria-label="Page navigation" th:if="${totalPages > 1}" style="margin-top: 20px;">
+    </div>
+<nav aria-label="Page navigation" th:if="${totalPages > 1}" style="margin-top: 20px; margin-bottom: 20px;">
     <div class="d-flex justify-content-center">
         <ul class="pagination" style="display: flex; flex-direction: row; list-style: none; padding: 0; margin: 0;">
             <li class="page-item" style="display: inline-block;" th:classappend="${currentPage == 0} ? 'disabled'">
@@ -161,6 +176,7 @@
         </ul>
     </div>
 </nav>
+</div>
 <th:block th:replace="~{layout::footer}"></th:block>
 <script>
     (function () {

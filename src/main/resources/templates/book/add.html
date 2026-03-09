@@ -9,7 +9,7 @@
 <th:block th:replace="~{layout::header}"></th:block>
 <div class="container mt-4">
     <h1>Add Book</h1>
-    <form th:action="@{/books/add}" th:object="${book}" method="post">
+    <form th:action="@{/books/add}" th:object="${book}" method="post" enctype="multipart/form-data">
         <div class="mb-3">
             <label class="form-label" for="title">Title:</label>
             <input class="form-control" type="text" th:field="*{title}" id="title" placeholder="Enter title">
@@ -26,6 +26,25 @@
             <span class="text-danger" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
         </div>
         <div class="mb-3">
+            <label class="form-label d-block">Image Source:</label>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="imageMode" id="imageModeUrl" value="URL" checked>
+                <label class="form-check-label" for="imageModeUrl">Image URL</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="imageMode" id="imageModeUpload" value="UPLOAD">
+                <label class="form-check-label" for="imageModeUpload">Upload Image</label>
+            </div>
+        </div>
+        <div class="mb-3" id="imageUrlGroup">
+            <label class="form-label" for="imageUrl">Image URL:</label>
+            <input class="form-control" type="url" th:field="*{imageUrl}" id="imageUrl" placeholder="https://example.com/book.jpg">
+        </div>
+        <div class="mb-3" id="imageFileGroup">
+            <label class="form-label" for="imageFile">Upload Image:</label>
+            <input class="form-control" type="file" id="imageFile" name="imageFile" accept="image/*">
+        </div>
+        <div class="mb-3">
             <label class="form-label" for="category">Category:</label>
             <select class="form-control" id="category" name="category.id">
                 <option value="">-- Select Category --</option>
@@ -39,5 +58,31 @@
     </form>
 </div>
 <th:block th:replace="~{layout::footer}"></th:block>
+<script>
+    (function () {
+        const modeUrl = document.getElementById('imageModeUrl');
+        const modeUpload = document.getElementById('imageModeUpload');
+        const imageUrlInput = document.getElementById('imageUrl');
+        const imageFileInput = document.getElementById('imageFile');
+
+        function syncImageMode() {
+            if (modeUpload.checked) {
+                document.getElementById('imageUrlGroup').style.display = 'none';
+                document.getElementById('imageFileGroup').style.display = 'block';
+                imageUrlInput.disabled = true;
+                imageFileInput.disabled = false;
+            } else {
+                document.getElementById('imageUrlGroup').style.display = 'block';
+                document.getElementById('imageFileGroup').style.display = 'none';
+                imageUrlInput.disabled = false;
+                imageFileInput.disabled = true;
+            }
+        }
+
+        modeUrl.addEventListener('change', syncImageMode);
+        modeUpload.addEventListener('change', syncImageMode);
+        syncImageMode();
+    })();
+</script>
 </body>
 </html>

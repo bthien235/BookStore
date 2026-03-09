@@ -51,7 +51,7 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/css/**", "/js/**", "/", "/register", "/error", "/books/search", "/auth/**", "/login")
+                .requestMatchers("/css/**", "/js/**", "/uploads/**", "/", "/register", "/error", "/books/search", "/auth/**", "/login")
                 .permitAll()
                 .requestMatchers("/api/momo/**")
                 .permitAll()

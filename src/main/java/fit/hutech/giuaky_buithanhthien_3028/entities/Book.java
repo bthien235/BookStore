@@ -23,6 +23,10 @@ public class Book {
     private String author;
     @Column(name = "price")
     private Double price;
+
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", referencedColumnName = "id")
     @ToString.Exclude
