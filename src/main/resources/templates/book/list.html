@@ -93,6 +93,16 @@
             border: 1px solid #ddd;
             border-radius: 4px;
             background: #f8f9fa;
+            display: block;
+        }
+        .book-thumb.is-loading {
+            opacity: 0.55;
+            filter: grayscale(0.2);
+            transition: opacity .2s ease;
+        }
+        .book-thumb.is-loaded {
+            opacity: 1;
+            filter: none;
         }
         .stock-badge {
             display: inline-flex;
@@ -159,7 +169,14 @@
             <td th:text="${book.id}"></td>
             <td>
                 <img th:if="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}"
-                     th:src="${book.imageUrl}" alt="Book image" class="book-thumb">
+                     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='80' viewBox='0 0 56 80'%3E%3Crect width='56' height='80' fill='%23f3f4f6'/%3E%3C/svg%3E"
+                     th:attr="data-src=${book.imageUrl}"
+                     alt="Book image"
+                     class="book-thumb lazy-book-image is-loading"
+                     width="56"
+                     height="80"
+                     loading="lazy"
+                     decoding="async">
                 <span th:unless="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}" class="text-muted">Không có ảnh</span>
             </td>
             <td th:text="${book.title}"></td>
@@ -251,6 +268,45 @@
                 }
             });
         });
+
+        // Progressive image loading to avoid fetching all product images at once.
+        const lazyImages = Array.from(document.querySelectorAll('.lazy-book-image'));
+        const loadImage = (img) => {
+            if (!img || img.dataset.loaded === '1') {
+                return;
+            }
+            const src = img.getAttribute('data-src');
+            if (!src) {
+                img.classList.remove('is-loading');
+                img.classList.add('is-loaded');
+                img.dataset.loaded = '1';
+                return;
+            }
+            img.src = src;
+            img.dataset.loaded = '1';
+            img.addEventListener('load', () => {
+                img.classList.remove('is-loading');
+                img.classList.add('is-loaded');
+            }, { once: true });
+            img.addEventListener('error', () => {
+                img.classList.remove('is-loading');
+                img.classList.add('is-loaded');
+            }, { once: true });
+        };
+
+        if ('IntersectionObserver' in window) {
+            const imageObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        loadImage(entry.target);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: '150px 0px' });
+            lazyImages.forEach((img) => imageObserver.observe(img));
+        } else {
+            lazyImages.forEach(loadImage);
+        }
 
         const searchInput = document.getElementById('bookSearchInput');
         const searchResultBox = document.getElementById('searchResultBox');
