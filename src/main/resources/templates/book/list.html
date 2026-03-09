@@ -126,6 +126,7 @@
             <th><a th:href="@{/books(pageNo=${currentPage}, sortBy='title')}">Title</a></th>
             <th><a th:href="@{/books(pageNo=${currentPage}, sortBy='author')}">Author</a></th>
             <th><a th:href="@{/books(pageNo=${currentPage}, sortBy='price')}">Price</a></th>
+            <th>Stock</th>
             <th><a th:href="@{/books(pageNo=${currentPage}, sortBy='category')}">Category</a></th>
             <th>Action</th>
         </tr>
@@ -141,6 +142,7 @@
             <td th:text="${book.title}"></td>
             <td th:text="${book.author}"></td>
             <td th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+            <td th:text="${book.stock}"></td>
             <td th:text="${book.category.name}"></td>
             <td>
                 <a class="btn btn-primary"

@@ -64,6 +64,7 @@ public class ApiController {
                 .author(bookPostVm.author())
                 .price(bookPostVm.price())
                 .imageUrl(bookPostVm.imageUrl())
+                .stock(bookPostVm.stock())
                 .category(categoryService.getCategoryById(bookPostVm.categoryId())
                         .orElseThrow(() -> new IllegalArgumentException("Invalid category Id")))
                 .build();
@@ -79,6 +80,7 @@ public class ApiController {
         existingBook.setAuthor(bookPostVm.author());
         existingBook.setPrice(bookPostVm.price());
         existingBook.setImageUrl(bookPostVm.imageUrl());
+        existingBook.setStock(bookPostVm.stock());
         existingBook.setCategory(categoryService.getCategoryById(bookPostVm.categoryId())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid category Id")));
         bookService.updateBook(existingBook);

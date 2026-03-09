@@ -6,9 +6,9 @@ import lombok.Builder;
 
 @Builder
 public record BookPostVm(String title, String author, Double price, String imageUrl,
-        Long categoryId) {
+        Integer stock, Long categoryId) {
     public static BookPostVm from(@NotNull Book book) {
         return new BookPostVm(book.getTitle(), book.getAuthor(),
-                book.getPrice(), book.getImageUrl(), book.getCategory().getId());
+                book.getPrice(), book.getImageUrl(), book.getStock(), book.getCategory().getId());
     }
 }

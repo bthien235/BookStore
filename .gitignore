@@ -77,3 +77,7 @@ src/main/resources/application-local.yml
 
 # Root level duplicates (already in src/)
 /layout.html
+
+# Internal planning workspace (do not commit)
+/internal-planning/
+GEMINI.md
