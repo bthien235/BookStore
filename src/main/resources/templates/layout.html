@@ -27,7 +27,6 @@
                     const resolveGroup = (path) => {
                         if (path.startsWith("/admin/books") || path.startsWith("/admin/categories")) return "catalog";
                         if (path.startsWith("/admin/orders") || path.startsWith("/admin/vouchers")) return "sales";
-                        if (path.startsWith("/orders") || path.startsWith("/addresses") || path.startsWith("/cart")) return "customers";
                         return "dashboard";
                     };
 
@@ -43,17 +42,49 @@
                     });
 
                     const navLinks = document.querySelectorAll(".admin-top-nav .nav-link");
-                    const isLinkActive = (targetPath) => {
+                    const submenuList = document.getElementById("adminSubmenuList");
+                    const navIndicator = document.getElementById("adminNavIndicator");
+                    const getMatchScore = (targetPath) => {
                         if (targetPath === "/admin/dashboard") {
-                            return currentPath === "/admin" || currentPath.startsWith("/admin/dashboard");
+                            return (currentPath === "/admin" || currentPath.startsWith("/admin/dashboard")) ? targetPath.length : -1;
                         }
-                        return currentPath === targetPath || currentPath.startsWith(targetPath + "/");
+                        if (currentPath === targetPath || currentPath.startsWith(targetPath + "/")) {
+                            return targetPath.length;
+                        }
+                        return -1;
                     };
+
+                    const updateNavIndicator = () => {
+                        if (!submenuList || !navIndicator) return;
+                        const activeLink = Array.from(submenuList.querySelectorAll(".nav-link.active"))
+                            .find((link) => link.offsetParent !== null);
+                        if (!activeLink || activeLink.offsetParent === null) {
+                            navIndicator.style.opacity = "0";
+                            return;
+                        }
+                        const listRect = submenuList.getBoundingClientRect();
+                        const linkRect = activeLink.getBoundingClientRect();
+                        navIndicator.style.width = linkRect.width + "px";
+                        navIndicator.style.transform = "translateX(" + (linkRect.left - listRect.left) + "px)";
+                        navIndicator.style.opacity = "1";
+                    };
+
+                    let bestLink = null;
+                    let bestScore = -1;
                     navLinks.forEach((link) => {
                         const href = link.getAttribute("href");
                         if (!href) return;
-                        link.classList.toggle("active", isLinkActive(href));
+                        const score = getMatchScore(href);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestLink = link;
+                        }
                     });
+                    navLinks.forEach((link) => {
+                        link.classList.toggle("active", link === bestLink);
+                    });
+                    updateNavIndicator();
+                    window.addEventListener("resize", updateNavIndicator);
 
                     sidebarItems.forEach((item) => {
                         item.classList.toggle("active", item.dataset.group === activeGroup);
@@ -76,12 +107,19 @@
                     if (sidebar) {
                         sidebar.addEventListener("mouseenter", function () {
                             body.classList.add("sidebar-expanded");
+                            window.requestAnimationFrame(updateNavIndicator);
                         });
                         sidebar.addEventListener("mouseleave", function () {
                             if (!body.classList.contains("sidebar-pinned")) {
                                 body.classList.remove("sidebar-expanded");
+                                window.requestAnimationFrame(updateNavIndicator);
                             }
                         });
+                    }
+
+                    const submenuCollapse = document.getElementById("adminSubmenu");
+                    if (submenuCollapse) {
+                        submenuCollapse.addEventListener("shown.bs.collapse", updateNavIndicator);
                     }
                 });
             </script>
@@ -111,11 +149,6 @@
                         <i class="fas fa-receipt"></i>
                         <span class="admin-sidebar-label">Bán hàng</span>
                     </a>
-                    <a class="admin-sidebar-item" data-group="customers"
-                       href="/orders">
-                        <i class="fas fa-users"></i>
-                        <span class="admin-sidebar-label">Khách hàng</span>
-                    </a>
                 </nav>
             </aside>
 
@@ -127,22 +160,16 @@
                         <span class="navbar-toggler-icon"></span>
                     </button>
                     <div class="collapse navbar-collapse" id="adminSubmenu">
-                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0 admin-submenu-list" id="adminSubmenuList">
                             <li class="nav-item admin-submenu-item" data-group="dashboard">
                                 <a class="nav-link" href="/admin/dashboard">Tổng quan</a>
-                            </li>
-                            <li class="nav-item admin-submenu-item" data-group="dashboard">
-                                <a class="nav-link" href="/admin/orders">Đơn gần đây</a>
-                            </li>
-                            <li class="nav-item admin-submenu-item" data-group="dashboard">
-                                <a class="nav-link" href="/admin/vouchers">Voucher đang chạy</a>
                             </li>
 
                             <li class="nav-item admin-submenu-item d-none" data-group="catalog">
                                 <a class="nav-link" href="/admin/books">Danh sách sách</a>
                             </li>
                             <li class="nav-item admin-submenu-item d-none" data-group="catalog">
-                                <a class="nav-link" href="/admin/books/add">Thêm/sửa sách</a>
+                                <a class="nav-link" href="/admin/books/add">Thêm sách</a>
                             </li>
                             <li class="nav-item admin-submenu-item d-none" data-group="catalog">
                                 <a class="nav-link" href="/admin/categories">Danh mục</a>
@@ -154,18 +181,8 @@
                             <li class="nav-item admin-submenu-item d-none" data-group="sales">
                                 <a class="nav-link" href="/admin/vouchers">Quản lý voucher</a>
                             </li>
-                            <li class="nav-item admin-submenu-item d-none" data-group="sales">
-                                <a class="nav-link" href="/admin/dashboard">KPI doanh thu</a>
-                            </li>
-
-                            <li class="nav-item admin-submenu-item d-none" data-group="customers">
-                                <a class="nav-link" href="/orders">Lịch sử đơn</a>
-                            </li>
-                            <li class="nav-item admin-submenu-item d-none" data-group="customers">
-                                <a class="nav-link" href="/addresses">Địa chỉ</a>
-                            </li>
-                            <li class="nav-item admin-submenu-item d-none" data-group="customers">
-                                <a class="nav-link" href="/cart">Giỏ hàng</a>
+                            <li aria-hidden="true" class="admin-nav-indicator-wrap">
+                                <span class="admin-nav-indicator" id="adminNavIndicator"></span>
                             </li>
                         </ul>
                         <div class="d-flex align-items-center">

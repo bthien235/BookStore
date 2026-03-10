@@ -105,6 +105,10 @@
 .admin-top-nav {
     margin-left: 72px;
     transition: margin-left 0.22s ease;
+    background: #f3f4f6 !important;
+    border-bottom: 1px solid #dbe3ef;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    backdrop-filter: blur(8px);
 }
 
 body.admin-layout .container,
@@ -112,6 +116,68 @@ body.admin-layout .container-fluid,
 body.admin-layout .footer {
     margin-left: 72px;
     transition: margin-left 0.22s ease;
+}
+
+.admin-top-nav .container-fluid {
+    min-height: 64px;
+}
+
+.admin-submenu-list {
+    position: relative;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.25rem 0.25rem 0.35rem 0.25rem;
+}
+
+.admin-submenu-item {
+    position: relative;
+    z-index: 2;
+}
+
+.admin-top-nav .admin-submenu-item .nav-link {
+    color: #111111;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    transition: color 0.2s ease;
+}
+
+.admin-top-nav .admin-submenu-item .nav-link:hover {
+    color: #000000;
+}
+
+.admin-top-nav .admin-submenu-item .nav-link.active {
+    color: #000000;
+}
+
+.admin-nav-indicator-wrap {
+    list-style: none;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.admin-nav-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #000000;
+    box-shadow: none;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
+    opacity: 0;
+}
+
+.admin-top-nav .btn-outline-danger {
+    border-color: #ef4444;
+    color: #b91c1c;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-top-nav .btn-outline-danger:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(239, 68, 68, 0.18);
 }
 
 body.admin-layout.sidebar-expanded .admin-sidebar {
@@ -171,6 +237,14 @@ body.admin-layout.sidebar-expanded .footer {
     body.admin-layout .container-fluid,
     body.admin-layout .footer {
         margin-left: 0;
+    }
+
+    .admin-submenu-list {
+        border-radius: 0.8rem;
+    }
+
+    .admin-nav-indicator-wrap {
+        display: none;
     }
 
     .admin-brand-text,
