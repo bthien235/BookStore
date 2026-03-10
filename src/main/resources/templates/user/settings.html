@@ -110,7 +110,13 @@
                                         <label class="form-label">Nhập mã OTP</label>
                                         <input class="form-control" name="otpCode" maxlength="6" placeholder="6 chữ số" required>
                                     </div>
-                                    <button class="btn btn-dark" type="submit">Xác thực OTP</button>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-dark" type="submit">Xác thực OTP</button>
+                                        <button class="btn btn-outline-secondary"
+                                                type="submit"
+                                                formaction="/account/email/cancel"
+                                                formnovalidate>Hủy</button>
+                                    </div>
                                 </form>
                             </div>
 
@@ -121,7 +127,13 @@
                                         <label class="form-label">Email mới</label>
                                         <input class="form-control" type="email" name="newEmail" placeholder="Nhập email mới" required>
                                     </div>
-                                    <button class="btn btn-dark" type="submit">Cập nhật email</button>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-dark" type="submit">Cập nhật email</button>
+                                        <button class="btn btn-outline-secondary"
+                                                type="submit"
+                                                formaction="/account/email/cancel"
+                                                formnovalidate>Hủy</button>
+                                    </div>
                                 </form>
                             </div>
                         </div>

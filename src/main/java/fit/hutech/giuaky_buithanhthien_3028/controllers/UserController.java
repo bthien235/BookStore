@@ -64,11 +64,11 @@ public class UserController {
                                        RedirectAttributes redirectAttributes) {
         try {
             userService.requestPasswordReset(forgotPasswordForm.getIdentity(), appBaseUrl);
-            redirectAttributes.addFlashAttribute("forgotMessage",
-                    "Nếu tài khoản tồn tại, hệ thống đã gửi email hướng dẫn đặt lại mật khẩu.");
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("forgotError", e.getMessage());
+        } catch (Exception ignored) {
+            // Always return the same response message for both success and failure cases.
         }
+        redirectAttributes.addFlashAttribute("forgotMessage",
+                "Hệ thống đã gửi email hướng dẫn đặt lại mật khẩu.");
         return "redirect:/forgot-password";
     }
 
@@ -211,6 +211,13 @@ public class UserController {
             redirectAttributes.addFlashAttribute("emailChangeError", e.getMessage());
         }
 
+        return "redirect:/account/settings";
+    }
+
+    @PostMapping("/account/email/cancel")
+    public String cancelEmailChange(HttpSession session, RedirectAttributes redirectAttributes) {
+        clearEmailOtpSession(session);
+        redirectAttributes.addFlashAttribute("emailOtpMessage", "Đã hủy quy trình đổi email.");
         return "redirect:/account/settings";
     }
 
