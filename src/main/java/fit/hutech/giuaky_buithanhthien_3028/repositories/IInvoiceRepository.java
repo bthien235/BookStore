@@ -30,4 +30,18 @@ public interface IInvoiceRepository extends JpaRepository<Invoice, String> {
                                     @Param("fromDate") Date fromDate,
                                     @Param("toDate") Date toDate,
                                     @Param("keyword") String keyword);
+
+    @Query("""
+            SELECT COALESCE(SUM(COALESCE(i.finalTotal, i.price)), 0)
+            FROM Invoice i
+            WHERE UPPER(i.paymentStatus) = 'PAID'
+            """)
+    Double sumPaidRevenue();
+
+    @Query("""
+            SELECT COUNT(i)
+            FROM Invoice i
+            WHERE UPPER(i.paymentStatus) = 'PAID'
+            """)
+    long countPaidOrders();
 }

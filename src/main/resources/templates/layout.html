@@ -57,6 +57,11 @@
                             </a>
                         </li>
                         <li class="nav-item" sec:authorize="hasAuthority('ADMIN')">
+                            <a class="nav-link" href="/admin/dashboard">
+                                <i class="fas fa-chart-line"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item" sec:authorize="hasAuthority('ADMIN')">
                             <a class="nav-link" href="/admin/orders">
                                 <i class="fas fa-clipboard-list"></i> Order Management
                             </a>

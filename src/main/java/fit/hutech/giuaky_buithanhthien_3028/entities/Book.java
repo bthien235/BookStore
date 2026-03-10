@@ -50,6 +50,9 @@ public class Book {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    @Column(name = "short_description", length = 500)
+    private String shortDescription;
+
     @Builder.Default
     @Column(name = "active")
     private Boolean active = true;

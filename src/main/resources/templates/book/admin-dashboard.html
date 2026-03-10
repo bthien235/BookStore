@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard quản trị</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+    <style>
+        .metric-card {
+            border: 1px solid #dadada;
+            background: #fff;
+            padding: 16px;
+            height: 100%;
+        }
+        .metric-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .metric-value {
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #111;
+        }
+    </style>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+<div class="container py-4">
+    <h1 class="h3 mb-3">Dashboard quản trị</h1>
+    <p class="text-muted mb-4">Số liệu được tổng hợp từ đơn hàng đã phát sinh trong hệ thống.</p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="metric-card">
+                <div class="metric-label">Doanh thu đã thanh toán</div>
+                <div class="metric-value" th:text="${#numbers.formatDecimal(dashboard.paidRevenue, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="metric-card">
+                <div class="metric-label">Số đơn đã thanh toán</div>
+                <div class="metric-value" th:text="${dashboard.paidOrderCount}"></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="metric-card">
+                <div class="metric-label">Tổng số đơn hàng</div>
+                <div class="metric-value" th:text="${dashboard.totalOrderCount}"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white fw-semibold">Top sách bán chạy</div>
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tên sách</th>
+                    <th>Số lượng bán</th>
+                    <th>Doanh thu</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(dashboard.topBooks)}">
+                    <td colspan="4" class="text-center py-4">Chưa có dữ liệu.</td>
+                </tr>
+                <tr th:each="item, stat : ${dashboard.topBooks}">
+                    <td th:text="${stat.count}"></td>
+                    <td>
+                        <a th:href="@{/books/{id}(id=${item.bookId})}" th:text="${item.title}" class="text-decoration-none text-dark"></a>
+                    </td>
+                    <td th:text="${item.soldQuantity}"></td>
+                    <td th:text="${#numbers.formatDecimal(item.revenue, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

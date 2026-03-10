@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.repository.query.Param;
@@ -18,7 +19,7 @@ import org.springframework.stereotype.Repository;
 @SuppressWarnings("unused")
 @Repository
 public interface IBookRepository extends
-        PagingAndSortingRepository<Book, Long>, JpaRepository<Book, Long> {
+        PagingAndSortingRepository<Book, Long>, JpaRepository<Book, Long>, JpaSpecificationExecutor<Book> {
     @Query("SELECT b FROM Book b WHERE b.active = true OR b.active IS NULL")
     Page<Book> findAllActive(Pageable pageable);
 
@@ -39,6 +40,17 @@ public interface IBookRepository extends
 
     @Query("SELECT COUNT(b) FROM Book b WHERE b.active = true OR b.active IS NULL")
     long countActiveBooks();
+
+    @Query("""
+            SELECT b FROM Book b
+            WHERE (b.active = true OR b.active IS NULL)
+              AND b.category.id = :categoryId
+              AND b.id <> :excludeBookId
+            ORDER BY b.id DESC
+            """)
+    List<Book> findRelatedBooks(@Param("categoryId") Long categoryId,
+                                @Param("excludeBookId") Long excludeBookId,
+                                Pageable pageable);
 
     @Modifying
     @Query("""

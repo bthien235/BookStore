@@ -17,6 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.util.UriUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -61,12 +62,24 @@ public class BookController {
             @NotNull Model model,
             @RequestParam(defaultValue = "0") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize,
-            @RequestParam(defaultValue = "id") String sortBy) {
-        model.addAttribute("books", bookService.getAllBooks(pageNo, pageSize, sortBy));
+            @RequestParam(defaultValue = "newest") String sortBy,
+            @RequestParam(required = false, defaultValue = "") String keyword,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false, defaultValue = "") String stockState) {
+        var page = bookService.searchBooks(keyword, categoryId, minPrice, maxPrice, stockState, pageNo, pageSize, sortBy);
+        model.addAttribute("books", page.getContent());
         model.addAttribute("currentPage", pageNo);
         model.addAttribute("categories", categoryService.getAllCategories());
-        model.addAttribute("totalPages", (int) Math.ceil((double) bookService.getTotalBooks() / pageSize));
-        model.addAttribute("keyword", "");
+        model.addAttribute("totalPages", page.getTotalPages());
+        model.addAttribute("keyword", keyword == null ? "" : keyword.trim());
+        model.addAttribute("categoryId", categoryId);
+        model.addAttribute("minPrice", minPrice);
+        model.addAttribute("maxPrice", maxPrice);
+        model.addAttribute("stockState", stockState == null ? "" : stockState.trim().toUpperCase());
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("pageSize", pageSize);
         return "book/list";
     }
 
@@ -74,10 +87,12 @@ public class BookController {
     public Object addToCart(HttpSession session,
                             @RequestParam long id,
                             @RequestParam(defaultValue = "1") int quantity,
+                            @RequestParam(required = false) String returnUrl,
                             @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
                             RedirectAttributes redirectAttributes) {
         boolean isAjax = "XMLHttpRequest".equalsIgnoreCase(requestedWith);
         int safeQuantity = Math.max(1, quantity);
+        String redirectTarget = resolveRedirectTarget(returnUrl);
 
         var bookOpt = bookService.getBookById(id);
         if (bookOpt.isEmpty()) {
@@ -88,7 +103,7 @@ public class BookController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
             }
             redirectAttributes.addFlashAttribute("cartError", "Không tìm thấy sách.");
-            return "redirect:/books";
+            return "redirect:" + redirectTarget;
         }
 
         var book = bookOpt.get();
@@ -108,7 +123,7 @@ public class BookController {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
             }
             redirectAttributes.addFlashAttribute("cartError", message);
-            return "redirect:/books";
+            return "redirect:" + redirectTarget;
         }
 
         if (currentQuantityInCart + safeQuantity > stock) {
@@ -123,7 +138,7 @@ public class BookController {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
             }
             redirectAttributes.addFlashAttribute("cartError", message);
-            return "redirect:/books";
+            return "redirect:" + redirectTarget;
         }
 
         cart.addItems(new Item(book.getId(), book.getTitle(), book.getPrice(), safeQuantity));
@@ -138,7 +153,7 @@ public class BookController {
         }
 
         redirectAttributes.addFlashAttribute("cartMessage", "Đã thêm sách vào giỏ hàng.");
-        return "redirect:/books";
+        return "redirect:" + redirectTarget;
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -225,13 +240,23 @@ public class BookController {
     }
 
     @GetMapping("/search")
-    public String searchBooks(@RequestParam String keyword, @NotNull Model model) {
-        model.addAttribute("books", bookService.searchBook(keyword));
-        model.addAttribute("categories", categoryService.getAllCategories());
-        model.addAttribute("currentPage", 0);
-        model.addAttribute("totalPages", 1);
-        model.addAttribute("keyword", keyword);
-        return "book/list";
+    public String searchBooks(@RequestParam String keyword) {
+        return "redirect:/books?keyword=" + UriUtils.encodeQueryParam(keyword, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    @GetMapping("/{id}")
+    public String showBookDetail(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        var bookOpt = bookService.getBookById(id);
+        if (bookOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("bookError", "Không tìm thấy sách.");
+            return "redirect:/books";
+        }
+
+        Book book = bookOpt.get();
+        Long categoryId = book.getCategory() != null ? book.getCategory().getId() : null;
+        model.addAttribute("book", book);
+        model.addAttribute("relatedBooks", bookService.getRelatedBooks(categoryId, book.getId(), 4));
+        return "book/detail";
     }
 
     @GetMapping("/search-suggest")
@@ -268,6 +293,7 @@ public class BookController {
                 .title(form.getTitle())
                 .author(form.getAuthor())
                 .price(form.getPrice())
+                .shortDescription(form.getShortDescription())
                 .stock(form.getStock())
                 .category(category)
                 .build();
@@ -374,5 +400,16 @@ public class BookController {
             return ".webp";
         }
         return ".jpg";
+    }
+
+    private String resolveRedirectTarget(String returnUrl) {
+        if (returnUrl == null || returnUrl.isBlank()) {
+            return "/books";
+        }
+        String trimmed = returnUrl.trim();
+        if (trimmed.startsWith("/books")) {
+            return trimmed;
+        }
+        return "/books";
     }
 }
