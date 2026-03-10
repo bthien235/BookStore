@@ -45,6 +45,8 @@
                                 <span class="badge bg-secondary" th:unless="${voucher.active}">Đang tắt</span>
                             </td>
                             <td class="text-nowrap">
+                                <button class="btn btn-outline-primary btn-sm btn-copy-voucher" type="button"
+                                        th:attr="data-copy-text=${voucher.code}">Copy</button>
                                 <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/vouchers(editId=${voucher.id})}">Sửa</a>
                                 <form class="d-inline" th:action="@{/admin/vouchers/{id}/toggle-active(id=${voucher.id})}" method="post">
                                     <button class="btn btn-outline-dark btn-sm" type="submit" th:text="${voucher.active} ? 'Tắt' : 'Bật'"></button>
@@ -164,5 +166,54 @@
 </div>
 
 <th:block th:replace="~{layout::footer}"></th:block>
+<script>
+    (function () {
+        const copyButtons = document.querySelectorAll(".btn-copy-voucher");
+        if (!copyButtons.length) {
+            return;
+        }
+
+        async function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textArea);
+        }
+
+        copyButtons.forEach(function (button) {
+            button.addEventListener("click", async function () {
+                const code = button.getAttribute("data-copy-text");
+                if (!code) {
+                    return;
+                }
+
+                const originalText = button.textContent;
+                try {
+                    await copyText(code);
+                    button.textContent = "Đã copy";
+                    setTimeout(function () {
+                        button.textContent = originalText;
+                    }, 1200);
+                } catch (error) {
+                    button.textContent = "Lỗi";
+                    setTimeout(function () {
+                        button.textContent = originalText;
+                    }, 1200);
+                }
+            });
+        });
+    })();
+</script>
 </body>
 </html>
+
