@@ -12,76 +12,210 @@
 </head>
 
 <body class="d-flex flex-column h-100">
-    <header th:fragment="header">
-        <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <header th:fragment="header"
+            th:with="currentUri=${#httpServletRequest != null ? #httpServletRequest.requestURI : ''}">
+        <div sec:authorize="hasAuthority('ADMIN')">
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    document.body.classList.add("admin-layout");
+                    const body = document.body;
+                    const sidebar = document.querySelector(".admin-sidebar");
+                    const toggleBtn = document.getElementById("adminSidebarToggle");
+                    const submenuItems = document.querySelectorAll(".admin-submenu-item");
+                    const sidebarItems = document.querySelectorAll(".admin-sidebar-item");
+
+                    const resolveGroup = (path) => {
+                        if (path.startsWith("/books") || path.startsWith("/categories")) return "catalog";
+                        if (path.startsWith("/admin/orders") || path.startsWith("/admin/vouchers")) return "sales";
+                        if (path.startsWith("/orders") || path.startsWith("/addresses") || path.startsWith("/cart")) return "customers";
+                        return "dashboard";
+                    };
+
+                    const currentPath = window.location.pathname || "/";
+                    const activeGroup = resolveGroup(currentPath);
+
+                    submenuItems.forEach((item) => {
+                        if (item.dataset.group === activeGroup) {
+                            item.classList.remove("d-none");
+                        } else {
+                            item.classList.add("d-none");
+                        }
+                    });
+
+                    const navLinks = document.querySelectorAll(".admin-top-nav .nav-link");
+                    const isLinkActive = (targetPath) => {
+                        if (targetPath === "/admin/dashboard") {
+                            return currentPath === "/admin" || currentPath.startsWith("/admin/dashboard");
+                        }
+                        return currentPath === targetPath || currentPath.startsWith(targetPath + "/");
+                    };
+                    navLinks.forEach((link) => {
+                        const href = link.getAttribute("href");
+                        if (!href) return;
+                        link.classList.toggle("active", isLinkActive(href));
+                    });
+
+                    sidebarItems.forEach((item) => {
+                        item.classList.toggle("active", item.dataset.group === activeGroup);
+                    });
+
+                    const isPinned = localStorage.getItem("adminSidebarPinned") === "1";
+                    if (isPinned) {
+                        body.classList.add("sidebar-pinned", "sidebar-expanded");
+                    }
+
+                    if (toggleBtn) {
+                        toggleBtn.addEventListener("click", function () {
+                            const pinnedNow = !body.classList.contains("sidebar-pinned");
+                            body.classList.toggle("sidebar-pinned", pinnedNow);
+                            body.classList.toggle("sidebar-expanded", pinnedNow);
+                            localStorage.setItem("adminSidebarPinned", pinnedNow ? "1" : "0");
+                        });
+                    }
+
+                    if (sidebar) {
+                        sidebar.addEventListener("mouseenter", function () {
+                            body.classList.add("sidebar-expanded");
+                        });
+                        sidebar.addEventListener("mouseleave", function () {
+                            if (!body.classList.contains("sidebar-pinned")) {
+                                body.classList.remove("sidebar-expanded");
+                            }
+                        });
+                    }
+                });
+            </script>
+            <aside class="admin-sidebar">
+                <div class="admin-sidebar-head">
+                    <a class="admin-brand" href="/admin/dashboard">
+                        <i class="fas fa-store"></i>
+                        <span class="admin-brand-text">Admin Panel</span>
+                    </a>
+                    <button id="adminSidebarToggle" class="admin-sidebar-toggle" type="button" title="Ghim/mở sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+                <nav class="admin-sidebar-nav">
+                    <a class="admin-sidebar-item" data-group="dashboard"
+                       href="/admin/dashboard">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="admin-sidebar-label">Dashboard</span>
+                    </a>
+                    <a class="admin-sidebar-item" data-group="catalog"
+                       href="/books">
+                        <i class="fas fa-book"></i>
+                        <span class="admin-sidebar-label">Catalog</span>
+                    </a>
+                    <a class="admin-sidebar-item" data-group="sales"
+                       href="/admin/orders">
+                        <i class="fas fa-receipt"></i>
+                        <span class="admin-sidebar-label">Sales</span>
+                    </a>
+                    <a class="admin-sidebar-item" data-group="customers"
+                       href="/orders">
+                        <i class="fas fa-users"></i>
+                        <span class="admin-sidebar-label">Customer</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <nav class="navbar navbar-expand-lg navbar-light bg-light admin-top-nav">
+                <div class="container-fluid">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#adminSubmenu" aria-controls="adminSubmenu"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="adminSubmenu">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item admin-submenu-item" data-group="dashboard">
+                                <a class="nav-link" href="/admin/dashboard">Dashboard Home</a>
+                            </li>
+                            <li class="nav-item admin-submenu-item" data-group="dashboard">
+                                <a class="nav-link" href="/admin/orders">Đơn hàng gần đây</a>
+                            </li>
+                            <li class="nav-item admin-submenu-item" data-group="dashboard">
+                                <a class="nav-link" href="/admin/vouchers">Voucher đang chạy</a>
+                            </li>
+
+                            <li class="nav-item admin-submenu-item d-none" data-group="catalog">
+                                <a class="nav-link" href="/books">Danh sách sách</a>
+                            </li>
+                            <li class="nav-item admin-submenu-item d-none" data-group="catalog">
+                                <a class="nav-link" href="/books/add">Thêm/Cập nhật sách</a>
+                            </li>
+                            <li class="nav-item admin-submenu-item d-none" data-group="catalog">
+                                <a class="nav-link" href="/categories">Danh mục</a>
+                            </li>
+
+                            <li class="nav-item admin-submenu-item d-none" data-group="sales">
+                                <a class="nav-link" href="/admin/orders">Quản lý đơn hàng</a>
+                            </li>
+                            <li class="nav-item admin-submenu-item d-none" data-group="sales">
+                                <a class="nav-link" href="/admin/vouchers">Quản lý voucher</a>
+                            </li>
+                            <li class="nav-item admin-submenu-item d-none" data-group="sales">
+                                <a class="nav-link" href="/admin/dashboard">KPI doanh thu</a>
+                            </li>
+
+                            <li class="nav-item admin-submenu-item d-none" data-group="customers">
+                                <a class="nav-link" href="/orders">Lịch sử đơn</a>
+                            </li>
+                            <li class="nav-item admin-submenu-item d-none" data-group="customers">
+                                <a class="nav-link" href="/addresses">Địa chỉ</a>
+                            </li>
+                            <li class="nav-item admin-submenu-item d-none" data-group="customers">
+                                <a class="nav-link" href="/cart">Giỏ hàng</a>
+                            </li>
+                        </ul>
+                        <div class="d-flex align-items-center">
+                            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                                <button class="btn btn-outline-danger" type="submit">Logout</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <nav sec:authorize="!hasAuthority('ADMIN')" class="navbar navbar-expand-lg navbar-light bg-light site-top-nav">
             <div class="container-fluid">
                 <a class="navbar-brand" href="/">HUTECH</a>
-                <button class="navbar-toggler" type="button" data-bstoggle="collapse"
-                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#userNavbar" aria-controls="userNavbar"
+                        aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <div class="collapse navbar-collapse" id="userNavbar">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link active" aria-current="page" href="/">Home</a>
+                            <a class="nav-link" th:classappend="${currentUri == '/'} ? ' active' : ''" href="/">Home</a>
                         </li>
                         <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
-                            <a class="nav-link" href="/books">
-                                List Book
-                            </a>
-                        </li>
-                        <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN')">
-                            <a class="nav-link" href="/books/add">
-                                Add Book
-                            </a>
-                        </li>
-                        <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN')">
-                            <a class="nav-link" href="/categories">
-                                Categories
-                            </a>
+                            <a class="nav-link" th:classappend="${currentUri.startsWith('/books')} ? ' active' : ''" href="/books">List Book</a>
                         </li>
                         <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
-                            <a class="nav-link" href="/cart">
+                            <a class="nav-link" th:classappend="${currentUri.startsWith('/cart')} ? ' active' : ''" href="/cart">
                                 <i class="fas fa-shopping-cart"></i> Cart
                             </a>
                         </li>
                         <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
-                            <a class="nav-link" href="/orders">
+                            <a class="nav-link" th:classappend="${currentUri.startsWith('/orders')} ? ' active' : ''" href="/orders">
                                 <i class="fas fa-history"></i> Order History
                             </a>
                         </li>
                         <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
-                            <a class="nav-link" href="/addresses">
+                            <a class="nav-link" th:classappend="${currentUri.startsWith('/addresses')} ? ' active' : ''" href="/addresses">
                                 <i class="fas fa-map-marker-alt"></i> Addresses
                             </a>
                         </li>
-                        <li class="nav-item" sec:authorize="hasAuthority('ADMIN')">
-                            <a class="nav-link" href="/admin/dashboard">
-                                <i class="fas fa-chart-line"></i> Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item" sec:authorize="hasAuthority('ADMIN')">
-                            <a class="nav-link" href="/admin/orders">
-                                <i class="fas fa-clipboard-list"></i> Order Management
-                            </a>
-                        </li>
-                        <li class="nav-item" sec:authorize="hasAuthority('ADMIN')">
-                            <a class="nav-link" href="/admin/vouchers">
-                                <i class="fas fa-ticket-alt"></i> Voucher Management
-                            </a>
-                        </li>
-                        <li sec:authorize="isAuthenticated()">
-                            <form th:action="@{/logout}" method="post">
-                                <button class="btn btn-outline-danger" type="submit">Logout</button>
-                            </form>
-                        </li>
-                        <li sec:authorize="!isAuthenticated()">
-                            <a class="btn btn-outline-primary" href="/login">
-                                Login
-                            </a>
-                        </li>
                     </ul>
+                    <div class="d-flex align-items-center gap-2">
+                        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                            <button class="btn btn-outline-danger" type="submit">Logout</button>
+                        </form>
+                        <a sec:authorize="!isAuthenticated()" class="btn btn-outline-primary" href="/login">Login</a>
+                    </div>
                 </div>
             </div>
         </nav>

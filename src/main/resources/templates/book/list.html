@@ -111,6 +111,24 @@
         .shop-pagination .page-item {
             display: inline-flex;
         }
+        .admin-action-cell {
+            min-width: 320px;
+            white-space: nowrap;
+        }
+        .admin-action-cell > a,
+        .admin-action-cell > form {
+            display: inline-block;
+            margin-right: 6px;
+            margin-bottom: 0;
+        }
+        .admin-action-cell > a:last-child,
+        .admin-action-cell > form:last-child {
+            margin-right: 0;
+        }
+        .admin-stock-col {
+            min-width: 150px;
+            white-space: nowrap;
+        }
     </style>
 </head>
 <body>
@@ -187,7 +205,7 @@
                     <th>Tác giả</th>
                     <th>Mô tả ngắn</th>
                     <th>Giá</th>
-                    <th>Tồn kho</th>
+                    <th class="admin-stock-col">Tồn kho</th>
                     <th>Danh mục</th>
                     <th>Thao tác</th>
                 </tr>
@@ -209,13 +227,13 @@
                     <td th:text="${book.author}"></td>
                     <td th:text="${book.shortDescription != null and !#strings.isEmpty(book.shortDescription) ? book.shortDescription : 'Chưa có mô tả'}"></td>
                     <td th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
-                    <td>
+                    <td class="admin-stock-col">
                         <span th:if="${book.stock != null and book.stock > 5}" class="stock-badge in-stock">Còn hàng (<span th:text="${book.stock}"></span>)</span>
                         <span th:if="${book.stock != null and book.stock > 0 and book.stock <= 5}" class="stock-badge low-stock">Sắp hết (<span th:text="${book.stock}"></span>)</span>
                         <span th:if="${book.stock == null or book.stock <= 0}" class="stock-badge out-stock">Hết hàng</span>
                     </td>
                     <td th:text="${book.category != null ? book.category.name : ''}"></td>
-                    <td class="d-flex flex-wrap gap-1">
+                    <td class="admin-action-cell">
                         <a class="btn btn-outline-dark btn-sm" th:href="@{/books/{id}(id=${book.id})}">Chi tiết</a>
                         <a class="btn btn-primary btn-sm" th:href="@{/books/edit/{id}(id=${book.id})}">Sửa</a>
                         <a class="btn btn-danger btn-sm"

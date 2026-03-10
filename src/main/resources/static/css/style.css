@@ -1,6 +1,5 @@
-nav {
-    text-align: center;
-}
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css');
+
 .pagination {
     display: inline-block;
 }
@@ -8,4 +7,176 @@ nav {
 .footer {
     position: static;
     width: 100%;
+}
+
+.admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 72px;
+    height: 100vh;
+    background: #1f2937;
+    color: #fff;
+    padding: 1rem 0.75rem;
+    z-index: 1040;
+    overflow-y: auto;
+    transition: width 0.22s ease;
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    color: #fff;
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 0.5rem 0.75rem;
+}
+
+.admin-sidebar-head {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+}
+
+.admin-brand-text,
+.admin-sidebar-label {
+    opacity: 0;
+    visibility: hidden;
+    max-width: 0;
+    white-space: nowrap;
+    transition: opacity 0.15s ease, max-width 0.15s ease;
+}
+
+.admin-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.admin-sidebar-toggle {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex: 0 0 44px;
+    color: #dbeafe;
+    background: transparent;
+    border: 1px solid #4b5563;
+    padding: 0;
+    border-radius: 0.5rem;
+}
+
+.admin-sidebar-toggle:hover {
+    background: #374151;
+    color: #fff;
+}
+
+.admin-sidebar-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    color: #dbeafe;
+    text-decoration: none;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s ease;
+}
+
+.admin-sidebar-item:hover,
+.admin-sidebar-item.active {
+    background: #374151;
+    color: #fff;
+}
+
+.admin-sidebar i,
+.admin-sidebar-toggle i {
+    width: 1.25rem;
+    text-align: center;
+    flex: 0 0 1.25rem;
+}
+
+.admin-top-nav {
+    margin-left: 72px;
+    transition: margin-left 0.22s ease;
+}
+
+body.admin-layout .container,
+body.admin-layout .container-fluid,
+body.admin-layout .footer {
+    margin-left: 72px;
+    transition: margin-left 0.22s ease;
+}
+
+body.admin-layout.sidebar-expanded .admin-sidebar {
+    width: 250px;
+}
+
+body.admin-layout.sidebar-expanded .admin-sidebar-item {
+    justify-content: flex-start;
+    gap: 0.75rem;
+}
+
+body.admin-layout.sidebar-expanded .admin-sidebar-toggle {
+    width: 44px;
+    flex: 0 0 44px;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+}
+
+body.admin-layout.sidebar-expanded .admin-brand-text,
+body.admin-layout.sidebar-expanded .admin-sidebar-label {
+    opacity: 1;
+    visibility: visible;
+    max-width: 220px;
+}
+
+body.admin-layout.sidebar-expanded .admin-top-nav,
+body.admin-layout.sidebar-expanded .container,
+body.admin-layout.sidebar-expanded .container-fluid,
+body.admin-layout.sidebar-expanded .footer {
+    margin-left: 250px;
+}
+
+@media (max-width: 991.98px) {
+    .admin-sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        border-bottom: 1px solid #374151;
+    }
+
+    .admin-sidebar-item {
+        justify-content: flex-start;
+        gap: 0.75rem;
+    }
+
+    .admin-sidebar-toggle {
+        width: 44px;
+        flex: 0 0 44px;
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+    }
+
+    .admin-top-nav,
+    body.admin-layout .container,
+    body.admin-layout .container-fluid,
+    body.admin-layout .footer {
+        margin-left: 0;
+    }
+
+    .admin-brand-text,
+    .admin-sidebar-label {
+        opacity: 1;
+        visibility: visible;
+        max-width: 220px;
+    }
 }

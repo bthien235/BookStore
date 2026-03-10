@@ -63,6 +63,8 @@ public class SecurityConfig {
                 .hasAnyAuthority("ADMIN")
                 .requestMatchers("/admin/dashboard", "/admin/dashboard/**")
                 .hasAnyAuthority("ADMIN")
+                .requestMatchers("/admin")
+                .hasAnyAuthority("ADMIN")
                 .requestMatchers("/books", "/books/**", "/cart", "/cart/**", "/orders", "/orders/**")
                 .hasAnyAuthority("ADMIN", "USER")
                 .requestMatchers("/api/**")
