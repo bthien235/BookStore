@@ -7,7 +7,10 @@
     <meta name="viewport" content="width=device-width, initialscale=1.0">
     <title>Nhà sách</title>
 <link th:fragment="link-css" rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
-    <link th:fragment="custom-css" rel="stylesheet" th:href="@{/css/style.css}">
+    <th:block th:fragment="custom-css">
+        <link rel="stylesheet" th:href="@{/css/style.css}">
+        <link rel="stylesheet" th:href="@{/css/landing.css}">
+    </th:block>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 
@@ -195,58 +198,68 @@
             </nav>
         </div>
 
-        <nav sec:authorize="!hasAuthority('ADMIN')" class="navbar navbar-expand-lg navbar-light bg-light site-top-nav">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="/">HUTECH</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#userNavbar" aria-controls="userNavbar"
-                        aria-expanded="false" aria-label="Mở menu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="userNavbar">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link" th:classappend="${currentUri == '/'} ? ' active' : ''" href="/">Trang chủ</a>
-                        </li>
-                        <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
-                            <a class="nav-link" th:classappend="${currentUri.startsWith('/books')} ? ' active' : ''" href="/books">Sách</a>
-                        </li>
-                        <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
-                            <a class="nav-link" th:classappend="${currentUri.startsWith('/cart')} ? ' active' : ''" href="/cart">
-                                <i class="fas fa-shopping-cart"></i> Giỏ hàng
+        <div sec:authorize="!hasAuthority('ADMIN')" class="landing-header user-main-header">
+            <div class="main-header">
+                <div class="container main-header-inner">
+                    <a class="brand-logo" href="/" aria-label="Trang chủ">TIỆM SÁCH</a>
+
+                    <div class="header-actions">
+                        <div class="top-bar-auth">
+                            <a sec:authorize="!isAuthenticated()" href="/login" class="btn btn-sm btn-dark">Đăng nhập</a>
+                            <a sec:authorize="!isAuthenticated()" href="/register" class="btn btn-sm btn-outline-dark">Đăng ký</a>
+                            <a sec:authorize="isAuthenticated()" href="/account/settings" class="icon-action" aria-label="Cài đặt tài khoản">
+                                <i class="fas fa-gear"></i>
                             </a>
-                        </li>
-                        <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
-                            <a class="nav-link" th:classappend="${currentUri.startsWith('/orders')} ? ' active' : ''" href="/orders">
-                                <i class="fas fa-history"></i> Đơn hàng
-                            </a>
-                        </li>
-                        <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
-                            <a class="nav-link" th:classappend="${currentUri.startsWith('/addresses')} ? ' active' : ''" href="/addresses">
-                                <i class="fas fa-map-marker-alt"></i> Địa chỉ
-                            </a>
-                        </li>
-                    </ul>
-                    <div class="d-flex align-items-center gap-2">
-                        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-                            <button class="btn btn-outline-danger" type="submit">Đăng xuất</button>
-                        </form>
-                        <a sec:authorize="!isAuthenticated()" class="btn btn-outline-primary" href="/login">Đăng nhập</a>
+                            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="logout-form">
+                                <button type="submit" class="btn btn-sm btn-outline-dark">Đăng xuất</button>
+                            </form>
+                        </div>
+                        <a sec:authorize="isAuthenticated()" href="/cart" class="cart-link" aria-label="Giỏ hàng">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Giỏ hàng</span>
+                            <span class="cart-badge"
+                                  data-cart-badge
+                                  th:attr="data-cart-initial=${session.cart != null and session.cart.cartItems != null ? #aggregates.sum(session.cart.cartItems.![quantity]) : 0}"
+                                  th:text="${session.cart != null and session.cart.cartItems != null ? #aggregates.sum(session.cart.cartItems.![quantity]) : 0}">0</span>
+                        </a>
+                        <a sec:authorize="!isAuthenticated()" href="/login" class="cart-link" aria-label="Giỏ hàng">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Giỏ hàng</span>
+                            <span class="cart-badge">0</span>
+                        </a>
                     </div>
                 </div>
             </div>
-        </nav>
+        </div>
     </header>
     <div class="container">
         <div th:fragment="content"></div>
     </div>
-    <footer th:fragment="footer" class="footer mt-auto py-3 bg-light">
-        <div class="container text-center">Copyright &copy;
-            <span th:text="${#dates.year(#dates.createNow())}"></span>
-            <a href="https://www.hutech.edu.vn/">HUTECH Education</a>
+    <footer th:fragment="footer" class="landing-footer mt-auto">
+        <div class="container footer-grid">
+            <section>
+                <h4>Tiệm Sách</h4>
+                <p>Nền tảng mua sách trực tuyến tích hợp tìm kiếm và đặt hàng nhanh.</p>
+            </section>
+            <section>
+                <h4>Điều hướng</h4>
+                <a href="/">Trang chủ</a>
+                <a href="/books">Danh mục sách</a>
+                <a href="/account/settings">Cài đặt tài khoản</a>
+            </section>
+            <section>
+                <h4>Liên hệ</h4>
+                <p>Email: support@tiemsach.vn</p>
+                <p>Hotline: 1900 0000</p>
+                <p>TP. Hồ Chí Minh</p>
+            </section>
+        </div>
+        <div class="copyright">Copyright &copy;
+            <span th:text="${#dates.year(#dates.createNow())}"></span> Tiệm Sách
         </div>
         <script th:src="@{/js/bootstrap.min.js}"></script>
         <script th:src="@{/js/jquery-3.7.0.min.js}"></script>
+        <script th:src="@{/js/user-ui.js}"></script>
     </footer>
 </body>
 

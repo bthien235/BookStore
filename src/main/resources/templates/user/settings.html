@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cài đặt tài khoản | Tiệm Sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body class="mono-landing">
+<th:block th:replace="~{layout::header}"></th:block>
+
+<main>
+    <section class="content-block account-hub">
+        <div class="container">
+            <div class="block-head">
+                <h2>Cài đặt tài khoản</h2>
+                <a href="/books">Đi tới danh sách sách</a>
+            </div>
+
+            <div th:if="${profileMessage}" class="alert alert-success" th:text="${profileMessage}"></div>
+            <div th:if="${profileError}" class="alert alert-danger" th:text="${profileError}"></div>
+
+            <div class="account-grid">
+                <section class="account-card">
+                    <h3>Thông tin cá nhân</h3>
+                    <form th:action="@{/account/profile}" th:object="${profileForm}" method="post" class="account-form">
+                        <div class="mb-3">
+                            <label class="form-label">Tên đăng nhập</label>
+                            <input class="form-control" th:field="*{username}" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" th:field="*{email}" th:readonly="*{oauthAccount}">
+                            <div class="form-text" th:if="*{oauthAccount}">Tài khoản Google không chỉnh sửa email tại đây.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Số điện thoại</label>
+                            <input class="form-control" th:field="*{phone}" placeholder="Nhập 10 chữ số">
+                        </div>
+                        <button class="btn btn-dark" type="submit">Lưu thay đổi</button>
+                    </form>
+                </section>
+
+                <section class="account-card">
+                    <h3>Tính năng người dùng</h3>
+                    <div class="account-links">
+                        <a class="account-link" href="/addresses">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <strong>Địa chỉ giao hàng</strong>
+                                <span>Thêm, sửa và đặt địa chỉ mặc định.</span>
+                            </div>
+                        </a>
+                        <a class="account-link" href="/cart">
+                            <i class="fas fa-shopping-cart"></i>
+                            <div>
+                                <strong>Giỏ hàng</strong>
+                                <span>Kiểm tra sản phẩm trước khi thanh toán.</span>
+                            </div>
+                        </a>
+                        <a class="account-link" href="/orders">
+                            <i class="fas fa-receipt"></i>
+                            <div>
+                                <strong>Đơn hàng</strong>
+                                <span>Theo dõi trạng thái đơn đã đặt.</span>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </section>
+</main>
+
+<th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>
+
+
+
+

@@ -81,3 +81,6 @@ ghn:
     default-height: ${GHN_DEFAULT_HEIGHT:10}
     weight-per-item: ${GHN_WEIGHT_PER_ITEM:300}
     fallback-on-error: ${GHN_FALLBACK_ON_ERROR:true}
+app:
+  security:
+    allowed-origins: ${APP_ALLOWED_ORIGINS:http://localhost:8080}

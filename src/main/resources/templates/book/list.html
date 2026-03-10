@@ -281,11 +281,14 @@
                         </div>
                         <div class="shop-actions">
                             <a class="btn btn-outline-dark btn-sm" th:href="@{/books/{id}(id=${book.id})}">Chi tiết</a>
-                            <form th:action="@{/books/add-to-cart}" method="post" class="d-inline">
+                            <form th:action="@{/books/add-to-cart}" method="post" class="d-inline js-add-to-cart-form" data-ajax-add-to-cart="true">
                                 <input type="hidden" name="id" th:value="${book.id}">
                                 <input type="hidden" name="returnUrl"
                                        th:value="@{/books(pageNo=${currentPage},pageSize=${pageSize},sortBy=${sortBy},keyword=${keyword},categoryId=${categoryId},minPrice=${minPrice},maxPrice=${maxPrice},stockState=${stockState})}">
-                                <button type="submit" class="btn btn-dark btn-sm" th:disabled="${book.stock == null or book.stock <= 0}">
+                                <button type="submit"
+                                        data-ajax-add-to-cart="true"
+                                        class="btn btn-outline-danger btn-sm"
+                                        th:disabled="${book.stock == null or book.stock <= 0}">
                                     Thêm vào giỏ
                                 </button>
                             </form>

@@ -1,21 +1,160 @@
 ﻿<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Nhà sách</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiệm Sách | Landing</title>
     <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
 </head>
-<body>
-<th:block th:replace="~{layout::header}"></th:block>
-<div class="container">
-    <div class="p-5 mb-4 bg-light rounded-3 mt-4">
-        <div class="container-fluid py-5">
-            <h1 class="display-5 fw-bold">Ứng dụng quản lý sách</h1>
-            <p class="col-md-8 fs-4">Chào mừng bạn đến với hệ thống quản lý sách HUTECH.</p>
-            <a class="btn btn-primary btn-lg" href="/books" role="button">Xem sách</a>
+<body class="mono-landing"
+      data-landing-api="/api/landing/content"
+      data-search-api="/api/landing/search-suggest"
+      th:attr="data-authenticated=${#authorization.expression('isAuthenticated()')}">
+<header class="landing-header">
+    <div class="main-header">
+        <div class="container main-header-inner">
+            <a class="brand-logo" href="/" aria-label="Trang chủ">TIỆM SÁCH</a>
+
+            <div class="header-search-wrap">
+                <form id="landingSearchForm" class="header-search" action="/books/search" method="get" autocomplete="off">
+                    <input id="landingSearchInput" name="keyword" type="text" placeholder="Tìm tên sách, tác giả..." aria-label="Tìm kiếm sách">
+                    <button type="submit" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
+                </form>
+                <div id="landingSuggest" class="search-suggest" aria-live="polite"></div>
+            </div>
+
+            <div class="header-actions">
+                <div class="top-bar-auth">
+                    <a sec:authorize="!isAuthenticated()" href="/login" class="btn btn-sm btn-dark">Đăng nhập</a>
+                    <a sec:authorize="!isAuthenticated()" href="/register" class="btn btn-sm btn-outline-dark">Đăng ký</a>
+                    <a sec:authorize="isAuthenticated()" href="/account/settings" class="icon-action" aria-label="Cài đặt tài khoản">
+                        <i class="fas fa-gear"></i>
+                    </a>
+                    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="logout-form">
+                        <button type="submit" class="btn btn-sm btn-outline-dark">Đăng xuất</button>
+                    </form>
+                </div>
+                <a sec:authorize="isAuthenticated()" href="/cart" class="cart-link" aria-label="Giỏ hàng">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Giỏ hàng</span>
+                    <span id="cartBadge"
+                          class="cart-badge"
+                          data-cart-badge
+                          th:attr="data-cart-initial=${session.cart != null and session.cart.cartItems != null ? #aggregates.sum(session.cart.cartItems.![quantity]) : 0}"
+                          th:text="${session.cart != null and session.cart.cartItems != null ? #aggregates.sum(session.cart.cartItems.![quantity]) : 0}">0</span>
+                </a>
+                <a sec:authorize="!isAuthenticated()" href="/login" class="cart-link" aria-label="Giỏ hàng">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Giỏ hàng</span>
+                    <span class="cart-badge">0</span>
+                </a>
+            </div>
         </div>
     </div>
+</header>
+
+<nav class="navigation-menu" aria-label="Danh mục sách">
+    <div class="container nav-scroll" id="navCategoryList"></div>
+</nav>
+
+<main>
+    <section sec:authorize="!isAuthenticated()" class="hero-section">
+        <div class="container hero-grid">
+            <div>
+                <p class="hero-kicker">Giao diện đơn sắc hiện đại</p>
+                <h1>Đọc đúng sách, mua nhanh, giao gọn trong một giao diện tối giản.</h1>
+                <p class="hero-copy">Landing page được tối ưu cho tra cứu nhanh, gợi ý thông minh và trình bày sách theo từng bộ sưu tập.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-dark btn-lg" href="/login">Bắt đầu ngay</a>
+                    <a class="btn btn-outline-dark btn-lg" href="/register">Tạo tài khoản</a>
+                </div>
+            </div>
+            <aside class="hero-panel">
+                <h2>Ưu điểm nhanh</h2>
+                <ul>
+                    <li>BookCard dùng chung cho toàn bộ section</li>
+                    <li>Search gợi ý theo từ khóa thời gian thực</li>
+                    <li>Grid 5 cột desktop, responsive mobile</li>
+                    <li>Slider ngang cho bộ sưu tập nổi bật</li>
+                </ul>
+            </aside>
+        </div>
+    </section>
+
+    <section class="content-block" id="section-new">
+        <div class="container">
+            <div class="block-head">
+                <h2>Sách mới cập nhật</h2>
+                <a href="/books">Xem tất cả</a>
+            </div>
+            <div id="newBooksGrid" class="book-grid"></div>
+        </div>
+    </section>
+
+    <section class="content-block" id="section-economy">
+        <div class="container">
+            <div class="block-head">
+                <h2>Sách kinh tế</h2>
+                <a href="/books?keyword=kinh%20te">Xem tất cả</a>
+            </div>
+            <div id="economyBooksGrid" class="book-grid"></div>
+        </div>
+    </section>
+
+    <section class="content-block" id="section-featured">
+        <div class="container">
+            <div class="block-head">
+                <h2>Sách nổi bật</h2>
+                <a href="/books?sortBy=stock_desc">Xem tất cả</a>
+            </div>
+            <div id="featuredBooksSlider" class="book-slider"></div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="landing-footer">
+    <div class="container footer-grid">
+        <section>
+            <h4>Nhận email ưu đãi</h4>
+            <p>Đăng ký để nhận thông tin sách mới và chương trình giảm giá.</p>
+            <form class="newsletter-form" action="#" method="post">
+                <input type="email" placeholder="Nhập email của bạn" required>
+                <button type="submit">Đăng ký</button>
+            </form>
+        </section>
+        <section>
+            <h4>Thông tin</h4>
+            <a href="/">Về chúng tôi</a>
+            <a href="/books">Danh mục sách</a>
+            <a href="/login">Tài khoản</a>
+        </section>
+        <section>
+            <h4>Chính sách</h4>
+            <a href="#">Giao hàng</a>
+            <a href="#">Đổi trả</a>
+            <a href="#">Bảo mật</a>
+        </section>
+        <section>
+            <h4>Kết nối</h4>
+            <p>Email: support@tiemsach.vn</p>
+            <p>Hotline: 1900 0000</p>
+            <p>Địa chỉ: TP. Hồ Chí Minh</p>
+        </section>
+    </div>
+    <div class="copyright">Copyright © <span th:text="${#dates.year(#dates.createNow())}"></span> Tiệm Sách</div>
+</footer>
+
+<div class="floating-widgets">
+    <a href="#" class="chat-icon" aria-label="Chat Messenger"><i class="fab fa-facebook-messenger"></i></a>
+    <a href="#" class="chat-icon" aria-label="Chat Zalo"><i class="fas fa-comment-dots"></i></a>
+    <button id="scrollToTop" class="scroll-top" aria-label="Lên đầu trang"><i class="fas fa-arrow-up"></i></button>
 </div>
-<th:block th:replace="~{layout::footer}"></th:block>
+
+<script th:src="@{/js/user-ui.js}"></script>
+<script th:src="@{/js/landing.js}"></script>
 </body>
 </html>

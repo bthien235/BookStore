@@ -48,7 +48,7 @@ public class AdminBookController {
     public String showAllBooks(
             Model model,
             @RequestParam(defaultValue = "0") Integer pageNo,
-            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(defaultValue = "12") Integer pageSize,
             @RequestParam(defaultValue = "newest") String sortBy,
             @RequestParam(required = false, defaultValue = "") String keyword,
             @RequestParam(required = false) Long categoryId,

@@ -5,12 +5,14 @@ import fit.hutech.giuaky_buithanhthien_3028.dto.response.AuthenticationResponse;
 import fit.hutech.giuaky_buithanhthien_3028.services.AuthenticationService;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.services.UserService;
+import fit.hutech.giuaky_buithanhthien_3028.viewmodels.UserProfileVm;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/")
@@ -49,6 +52,38 @@ public class UserController {
         response.addCookie(cookie);
 
         return "redirect:/";
+    }
+
+    @PostMapping("/account/profile")
+    public String updateProfile(@ModelAttribute("profileForm") UserProfileVm profileForm,
+                                Authentication authentication,
+                                RedirectAttributes redirectAttributes) {
+        var currentUserOpt = userService.resolveCurrentUser(authentication);
+        if (currentUserOpt.isEmpty()) {
+            return "redirect:/login";
+        }
+        try {
+            userService.updateProfile(
+                    currentUserOpt.get().getUsername(),
+                    profileForm.getEmail(),
+                    profileForm.getPhone()
+            );
+            redirectAttributes.addFlashAttribute("profileMessage", "Cập nhật thông tin thành công.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("profileError", e.getMessage());
+        }
+        return "redirect:/account/settings";
+    }
+
+    @GetMapping("/account/settings")
+    public String settings(Authentication authentication, Model model) {
+        var currentUserOpt = userService.resolveCurrentUser(authentication);
+        if (currentUserOpt.isEmpty()) {
+            return "redirect:/login";
+        }
+        model.addAttribute("currentUser", currentUserOpt.get());
+        model.addAttribute("profileForm", UserProfileVm.from(currentUserOpt.get()));
+        return "user/settings";
     }
 
     @GetMapping("/register")

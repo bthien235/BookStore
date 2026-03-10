@@ -28,10 +28,6 @@
             background: #ebf7ef;
             color: #1f6f43;
         }
-        .stock-badge.low-stock {
-            background: #fff4e5;
-            color: #8a5a00;
-        }
         .stock-badge.out-stock {
             background: #fdecec;
             color: #99222d;
@@ -52,7 +48,7 @@
         <div class="col-lg-5">
             <img th:if="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}"
                  th:src="${book.imageUrl}"
-                 alt="Book image"
+                 alt="Ảnh sách"
                  class="detail-image">
             <div th:unless="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}"
                  class="detail-image d-flex align-items-center justify-content-center text-muted">
@@ -68,13 +64,15 @@
             </p>
             <p class="mb-3 fs-4 fw-semibold text-dark" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></p>
 
-            <p class="mb-3">
-                <span th:if="${book.stock != null and book.stock > 5}" class="stock-badge in-stock">Còn hàng (<span th:text="${book.stock}"></span>)</span>
-                <span th:if="${book.stock != null and book.stock > 0 and book.stock <= 5}" class="stock-badge low-stock">Sắp hết (<span th:text="${book.stock}"></span>)</span>
-                <span th:if="${book.stock == null or book.stock <= 0}" class="stock-badge out-stock">Hết hàng</span>
+            <p class="mb-3" th:with="stockQty=${book.stock != null ? book.stock : 0}">
+                <span th:if="${stockQty > 0}" class="stock-badge in-stock">Còn hàng</span>
+                <span th:if="${stockQty <= 0}" class="stock-badge out-stock">Hết hàng</span>
             </p>
 
-            <form th:action="@{/books/add-to-cart}" method="post" class="d-flex align-items-end gap-2"
+            <form th:action="@{/books/add-to-cart}"
+                  method="post"
+                  class="d-flex align-items-end gap-2"
+                  data-ajax-add-to-cart="true"
                   sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
                 <input type="hidden" name="id" th:value="${book.id}">
                 <input type="hidden" name="returnUrl" th:value="@{/books/{id}(id=${book.id})}">
@@ -82,10 +80,15 @@
                     <label class="form-label mb-1">Số lượng</label>
                     <input class="form-control" type="number" min="1" name="quantity" value="1" style="width: 100px;">
                 </div>
-                <button type="submit" class="btn btn-dark" th:disabled="${book.stock == null or book.stock <= 0}">
+                <button type="submit"
+                        class="btn btn-dark"
+                        data-ajax-add-to-cart="true"
+                        th:disabled="${book.stock == null or book.stock <= 0}">
                     Thêm vào giỏ
                 </button>
-                <button type="submit" class="btn btn-danger" th:formaction="@{/books/buy-now}"
+                <button type="submit"
+                        class="btn btn-danger"
+                        th:formaction="@{/books/buy-now}"
                         th:disabled="${book.stock == null or book.stock <= 0}">
                     Mua ngay
                 </button>

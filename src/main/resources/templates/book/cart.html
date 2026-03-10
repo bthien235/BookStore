@@ -13,6 +13,8 @@
     <div class="container mt-4" th:if="${not #lists.isEmpty(cart.cartItems)}">
         <div th:if="${cartError}" class="alert alert-danger" th:text="${cartError}"></div>
         <div th:if="${cartMessage}" class="alert alert-success" th:text="${cartMessage}"></div>
+        <div id="cartLiveAlert"></div>
+        <div id="cartStateMeta" class="d-none" th:attr="data-total-quantity=${totalQuantity},data-empty=false"></div>
         <h2 class="mb-4"><i class="fas fa-shopping-cart"></i> Giỏ hàng của bạn</h2>
         <table class="table table-striped">
             <thead class="table-dark">
@@ -30,11 +32,15 @@
                     <td th:text="${item.getBookId()}"></td>
                     <td th:text="${item.getBookName()}"></td>
                     <td>
-                        <input type="number" min="1" th:value="${item.getQuantity()}"
-                            th:attr="data-id=${item.getBookId()}" class="form-control quantity" style="width: 80px;">
+                        <input type="number"
+                               min="1"
+                               th:value="${item.getQuantity()}"
+                               th:attr="data-id=${item.getBookId()},data-unit-price=${item.getPrice()}"
+                               class="form-control js-cart-quantity"
+                               style="width: 80px;">
                     </td>
                     <td th:text="${#numbers.formatDecimal(item.getPrice(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
-                    <td th:text="${#numbers.formatDecimal(item.getPrice() * item.getQuantity(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                    <td class="js-line-total" th:text="${#numbers.formatDecimal(item.getPrice() * item.getQuantity(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
                     <td>
                         <a class="btn btn-danger btn-sm"
                             th:href="@{/cart/removeFromCart/{id}(id=${item.getBookId()})}">
@@ -48,7 +54,7 @@
             <div class="col-md-12">
                 <h3 class="text-end">
                     <i class="fas fa-money-bill-wave"></i> Tổng cộng: 
-                    <span class="text-danger" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                    <span id="cartTotalPrice" class="text-danger" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
                 </h3>
             </div>
             <div class="col-md-12 text-center mt-3">
@@ -62,6 +68,7 @@
         </div>
     </div>
     <div class="container" th:if="${#lists.isEmpty(cart.cartItems)}">
+        <div id="cartStateMeta" class="d-none" data-total-quantity="0" data-empty="true"></div>
         <div th:if="${cartError}" class="alert alert-danger mt-4" th:text="${cartError}"></div>
         <div th:if="${cartMessage}" class="alert alert-success mt-4" th:text="${cartMessage}"></div>
         <div class="row">

@@ -15,6 +15,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -26,6 +27,7 @@ public class SecurityConfig {
     private final UserService userService;
     private final OAuthService oAuthService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final LandingApiAccessEvaluator landingApiAccessEvaluator;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -55,6 +57,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/uploads/**", "/", "/register", "/error", "/books/search", "/auth/**", "/login", "/oauth2/**", "/login/oauth2/**")
                 .permitAll()
+                .requestMatchers("/api/landing/**")
+                .access((authentication, context) ->
+                        new AuthorizationDecision(landingApiAccessEvaluator.isAllowed(context.getRequest())))
                 .requestMatchers("/api/momo/**")
                 .permitAll()
                 .requestMatchers("/admin/books", "/admin/books/**")

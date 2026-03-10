@@ -32,20 +32,43 @@
     <h1 class="h3 mb-3">Tổng quan quản trị</h1>
     <p class="text-muted mb-4">Số liệu tổng hợp từ đơn hàng.</p>
 
+    <form class="card card-body mb-4" method="get" th:action="@{/admin/dashboard}">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label mb-1">Từ ngày</label>
+                <input type="date" class="form-control" name="fromDate" th:value="${fromDate}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label mb-1">Đến ngày</label>
+                <input type="date" class="form-control" name="toDate" th:value="${toDate}">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-dark">Lọc dữ liệu</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/dashboard}">Đặt lại</a>
+            </div>
+        </div>
+    </form>
+
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="metric-card">
-                <div class="metric-label">Doanh thu đã thanh toán</div>
-                <div class="metric-value" th:text="${#numbers.formatDecimal(dashboard.paidRevenue, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></div>
+                <div class="metric-label">Doanh thu đơn hoàn thành</div>
+                <div class="metric-value" th:text="${#numbers.formatDecimal(dashboard.completedRevenue, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="metric-card">
-                <div class="metric-label">Đơn đã thanh toán</div>
-                <div class="metric-value" th:text="${dashboard.paidOrderCount}"></div>
+                <div class="metric-label">Đơn đã hoàn thành</div>
+                <div class="metric-value" th:text="${dashboard.completedOrderCount}"></div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
+            <div class="metric-card">
+                <div class="metric-label">Đơn đã hủy</div>
+                <div class="metric-value" th:text="${dashboard.canceledOrderCount}"></div>
+            </div>
+        </div>
+        <div class="col-md-3">
             <div class="metric-card">
                 <div class="metric-label">Tổng đơn hàng</div>
                 <div class="metric-value" th:text="${dashboard.totalOrderCount}"></div>
@@ -53,32 +76,79 @@
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-header bg-white fw-semibold">Sách bán chạy</div>
-        <div class="table-responsive">
-            <table class="table table-striped mb-0">
-                <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Tên sách</th>
-                    <th>Số lượng bán</th>
-                    <th>Doanh thu</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:if="${#lists.isEmpty(dashboard.topBooks)}">
-                    <td colspan="4" class="text-center py-4">Chưa có dữ liệu.</td>
-                </tr>
-                <tr th:each="item, stat : ${dashboard.topBooks}">
-                    <td th:text="${stat.count}"></td>
-                    <td>
-                        <a th:href="@{/admin/books/{id}(id=${item.bookId})}" th:text="${item.title}" class="text-decoration-none text-dark"></a>
-                    </td>
-                    <td th:text="${item.soldQuantity}"></td>
-                    <td th:text="${#numbers.formatDecimal(item.revenue, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
-                </tr>
-                </tbody>
-            </table>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="metric-card">
+                <div class="metric-label">Tổng cuốn đã bán (đơn hoàn thành)</div>
+                <div class="metric-value" th:text="${dashboard.deliveredSoldQuantity}"></div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="metric-card">
+                <div class="metric-label">Doanh thu trung bình / cuốn</div>
+                <div class="metric-value" th:text="${#numbers.formatDecimal(dashboard.revenuePerBook, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white fw-semibold">Doanh thu theo cuốn (Top 5)</div>
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tên sách</th>
+                            <th>Số lượng bán</th>
+                            <th>Doanh thu</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(dashboard.topBooks)}">
+                            <td colspan="4" class="text-center py-4">Chưa có dữ liệu.</td>
+                        </tr>
+                        <tr th:each="item, stat : ${dashboard.topBooks}">
+                            <td th:text="${stat.count}"></td>
+                            <td>
+                                <a th:href="@{/admin/books/{id}(id=${item.bookId})}" th:text="${item.title}" class="text-decoration-none text-dark"></a>
+                            </td>
+                            <td th:text="${item.soldQuantity}"></td>
+                            <td th:text="${#numbers.formatDecimal(item.revenue, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white fw-semibold">Doanh thu theo khách hàng (Top 5)</div>
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Khách hàng</th>
+                            <th>Đơn hoàn thành</th>
+                            <th>Doanh thu</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(dashboard.topCustomers)}">
+                            <td colspan="4" class="text-center py-4">Chưa có dữ liệu.</td>
+                        </tr>
+                        <tr th:each="item, stat : ${dashboard.topCustomers}">
+                            <td th:text="${stat.count}"></td>
+                            <td th:text="${item.username}"></td>
+                            <td th:text="${item.completedOrderCount}"></td>
+                            <td th:text="${#numbers.formatDecimal(item.revenue, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>

@@ -1,26 +1,105 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chi tiết sách</title>
+    <title th:text="${book.title} + ' | Chi tiết sách (Admin)'">Chi tiết sách</title>
     <th:block th:replace="~{layout::link-css}"></th:block>
     <th:block th:replace="~{layout::custom-css}"></th:block>
+    <style>
+        .detail-image {
+            width: 100%;
+            max-height: 520px;
+            object-fit: cover;
+            border: 1px solid #d9d9d9;
+            background: #f5f5f5;
+        }
+        .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .stock-badge.in-stock {
+            background: #ebf7ef;
+            color: #1f6f43;
+        }
+        .stock-badge.low-stock {
+            background: #fff4e5;
+            color: #8a5a00;
+        }
+        .stock-badge.out-stock {
+            background: #fdecec;
+            color: #99222d;
+        }
+    </style>
 </head>
 <body>
 <th:block th:replace="~{layout::header}"></th:block>
 <div class="container py-4">
-    <a class="btn btn-link ps-0" th:href="@{/admin/books}">Quay lại</a>
-    <h1 class="h3" th:text="${book.title}"></h1>
-    <p><strong>Tác giả:</strong> <span th:text="${book.author}"></span></p>
-    <p><strong>Danh mục:</strong> <span th:text="${book.category != null ? book.category.name : ''}"></span></p>
-    <p><strong>Giá:</strong> <span th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span></p>
-    <p><strong>Tồn kho:</strong> <span th:text="${book.stock}"></span></p>
-    <p><strong>Mô tả:</strong> <span th:text="${book.shortDescription}"></span></p>
+    <a class="btn btn-link ps-0 mb-3 text-dark text-decoration-none" th:href="@{/admin/books}">
+        <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+    </a>
 
-    <div class="d-flex gap-2 mt-3">
-        <a class="btn btn-primary" th:href="@{/admin/books/edit/{id}(id=${book.id})}">Sửa</a>
-        <a class="btn btn-danger" th:href="@{/admin/books/delete/{id}(id=${book.id})}">Ẩn</a>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <img th:if="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}"
+                 th:src="${book.imageUrl}"
+                 alt="Book image"
+                 class="detail-image">
+            <div th:unless="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}"
+                 class="detail-image d-flex align-items-center justify-content-center text-muted">
+                Không có ảnh
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <h1 class="h2 mb-3" th:text="${book.title}"></h1>
+            <p class="mb-2"><strong>Tác giả:</strong> <span th:text="${book.author}"></span></p>
+            <p class="mb-2"><strong>Danh mục:</strong> <span th:text="${book.category != null ? book.category.name : ''}"></span></p>
+            <p class="mb-3"><strong>Mô tả ngắn:</strong>
+                <span th:text="${book.shortDescription != null and !#strings.isEmpty(book.shortDescription) ? book.shortDescription : 'Chưa có mô tả ngắn.'}"></span>
+            </p>
+            <p class="mb-3 fs-4 fw-semibold text-dark" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></p>
+
+            <p class="mb-3" th:with="stockQty=${book.stock != null ? book.stock : 0}">
+                <span th:if="${stockQty > 5}"
+                      class="stock-badge in-stock"
+                      th:text="'Còn hàng: ' + ${stockQty} + ' cuốn'"></span>
+                <span th:if="${stockQty > 0 and stockQty <= 5}"
+                      class="stock-badge low-stock"
+                      th:text="'Sắp hết: ' + ${stockQty} + ' cuốn'"></span>
+                <span th:if="${stockQty <= 0}"
+                      class="stock-badge out-stock"
+                      th:text="'Hết hàng: 0 cuốn'"></span>
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary" th:href="@{/admin/books/edit/{id}(id=${book.id})}">Sửa</a>
+                <a class="btn btn-danger"
+                   th:href="@{/admin/books/delete/{id}(id=${book.id})}"
+                   onclick="return confirm('Bạn có chắc chắn muốn ẩn sách này?')">Ẩn</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5" th:if="${!#lists.isEmpty(relatedBooks)}">
+        <h2 class="h5 mb-3">Sách cùng danh mục</h2>
+        <div class="row g-3">
+            <div class="col-md-3" th:each="relatedBook : ${relatedBooks}">
+                <div class="card h-100">
+                    <img th:if="${relatedBook.imageUrl != null and !#strings.isEmpty(relatedBook.imageUrl)}"
+                         th:src="${relatedBook.imageUrl}" alt="Ảnh sách" class="card-img-top" style="height: 180px; object-fit: cover;">
+                    <div class="card-body">
+                        <h3 class="h6 card-title" th:text="${relatedBook.title}"></h3>
+                        <p class="mb-1 text-muted" th:text="${relatedBook.author}"></p>
+                        <p class="mb-2 fw-semibold" th:text="${#numbers.formatDecimal(relatedBook.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></p>
+                        <a class="btn btn-outline-dark btn-sm" th:href="@{/admin/books/{id}(id=${relatedBook.id})}">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 <th:block th:replace="~{layout::footer}"></th:block>
