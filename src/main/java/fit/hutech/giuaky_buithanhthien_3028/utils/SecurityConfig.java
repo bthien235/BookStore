@@ -1,5 +1,6 @@
 package fit.hutech.giuaky_buithanhthien_3028.utils;
 
+import fit.hutech.giuaky_buithanhthien_3028.services.OAuthService;
 import fit.hutech.giuaky_buithanhthien_3028.services.UserService;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
     private final UserService userService;
+    private final OAuthService oAuthService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
@@ -51,7 +53,7 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/css/**", "/js/**", "/uploads/**", "/", "/register", "/error", "/books/search", "/auth/**", "/login")
+                .requestMatchers("/css/**", "/js/**", "/uploads/**", "/", "/register", "/error", "/books/search", "/auth/**", "/login", "/oauth2/**", "/login/oauth2/**")
                 .permitAll()
                 .requestMatchers("/api/momo/**")
                 .permitAll()
@@ -76,6 +78,12 @@ public class SecurityConfig {
                 .logoutSuccessUrl("/login?logout")
                 .deleteCookies("access_token")
                 .permitAll()
+            )
+            .oauth2Login(oauth2 -> oauth2
+                .loginPage("/login")
+                .userInfoEndpoint(userInfo -> userInfo.userService(oAuthService))
+                .defaultSuccessUrl("/", true)
+                .failureUrl("/login?error")
             )
             .exceptionHandling(exceptionHandling -> exceptionHandling
                 .accessDeniedPage("/403")

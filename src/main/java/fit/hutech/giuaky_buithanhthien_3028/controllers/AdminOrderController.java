@@ -4,10 +4,13 @@ import fit.hutech.giuaky_buithanhthien_3028.entities.Invoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.enums.OrderStatus;
 import fit.hutech.giuaky_buithanhthien_3028.services.OrderService;
+import fit.hutech.giuaky_buithanhthien_3028.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +29,7 @@ import java.time.LocalDate;
 public class AdminOrderController {
 
     private final OrderService orderService;
+    private final UserService userService;
 
     @GetMapping
     public String listOrders(@RequestParam(required = false) OrderStatus status,
@@ -56,14 +60,41 @@ public class AdminOrderController {
                                     @RequestParam OrderStatus targetStatus,
                                     @RequestParam(required = false, defaultValue = "") String note,
                                     RedirectAttributes redirectAttributes) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User admin = (User) authentication.getPrincipal();
+        User admin = getCurrentUser();
         try {
             orderService.transitionStatus(id, targetStatus, admin.getUsername(), note);
-            redirectAttributes.addFlashAttribute("orderMessage", "Cập nhật trạng thái đơn hàng thành công.");
+            redirectAttributes.addFlashAttribute("orderMessage", "Cap nhat trang thai don hang thanh cong.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("orderError", e.getMessage());
         }
         return "redirect:/admin/orders/" + id;
+    }
+
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Object principal = authentication.getPrincipal();
+
+        if (principal instanceof User user) {
+            return user;
+        }
+
+        if (principal instanceof UserDetails userDetails) {
+            return userService.findByUsername(userDetails.getUsername())
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+
+        if (principal instanceof OAuth2User oAuth2User) {
+            String email = oAuth2User.getAttribute("email");
+            String username = (email != null && !email.isBlank()) ? email : oAuth2User.getName();
+            return userService.findByUsername(username)
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+
+        if (principal instanceof String username && !"anonymousUser".equals(username)) {
+            return userService.findByUsername(username)
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+
+        throw new IllegalArgumentException("Khong xac dinh duoc nguoi dung hien tai.");
     }
 }

@@ -8,6 +8,7 @@ import fit.hutech.giuaky_buithanhthien_3028.services.AddressService;
 import fit.hutech.giuaky_buithanhthien_3028.services.CartService;
 import fit.hutech.giuaky_buithanhthien_3028.services.MomoService;
 import fit.hutech.giuaky_buithanhthien_3028.services.PricingService;
+import fit.hutech.giuaky_buithanhthien_3028.services.UserService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -36,6 +39,7 @@ public class CartController {
     private final CartService cartService;
     private final AddressService addressService;
     private final PricingService pricingService;
+    private final UserService userService;
 
     @GetMapping
     public String showCart(HttpSession session, @NotNull Model model) {
@@ -223,7 +227,30 @@ public class CartController {
 
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return (User) authentication.getPrincipal();
+        Object principal = authentication.getPrincipal();
+
+        if (principal instanceof User user) {
+            return user;
+        }
+
+        if (principal instanceof UserDetails userDetails) {
+            return userService.findByUsername(userDetails.getUsername())
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+
+        if (principal instanceof OAuth2User oAuth2User) {
+            String email = oAuth2User.getAttribute("email");
+            String username = (email != null && !email.isBlank()) ? email : oAuth2User.getName();
+            return userService.findByUsername(username)
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+
+        if (principal instanceof String username && !"anonymousUser".equals(username)) {
+            return userService.findByUsername(username)
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+
+        throw new IllegalArgumentException("Khong xac dinh duoc nguoi dung hien tai.");
     }
 
     private Address resolveSelectedAddress(List<Address> addresses, Long userId, Long requestedAddressId) {

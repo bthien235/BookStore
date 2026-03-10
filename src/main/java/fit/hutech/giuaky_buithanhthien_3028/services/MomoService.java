@@ -9,11 +9,14 @@ import fit.hutech.giuaky_buithanhthien_3028.enums.OrderStatus;
 import fit.hutech.giuaky_buithanhthien_3028.model.CreateMomoRequest;
 import fit.hutech.giuaky_buithanhthien_3028.model.CreateMomoResponse;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IInvoiceRepository;
+import fit.hutech.giuaky_buithanhthien_3028.repositories.IUserRepository;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +38,7 @@ public class MomoService {
     private final MomoApiClient momoApiClient;
     private final CartService cartService;
     private final IInvoiceRepository invoiceRepository;
+    private final IUserRepository userRepository;
     private final OrderService orderService;
     private final PricingService pricingService;
 
@@ -50,8 +54,7 @@ public class MomoService {
 
         cartService.validateCartStock(cart);
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User currentUser = (User) authentication.getPrincipal();
+        User currentUser = resolveCurrentUser();
 
         Long addressId = resolveAddressId(session.getAttribute(SESSION_CHECKOUT_ADDRESS_ID));
         String voucherCode = resolveVoucherCode(session.getAttribute(SESSION_CHECKOUT_VOUCHER_CODE));
@@ -190,6 +193,35 @@ public class MomoService {
             return "cart";
         }
         return String.valueOf(sessionValue).trim();
+    }
+
+    private User resolveCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new IllegalArgumentException("Khong xac dinh duoc nguoi dung hien tai.");
+        }
+
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof User user && user.getUsername() != null) {
+            return userRepository.findByUsername(user.getUsername())
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+        if (principal instanceof UserDetails userDetails) {
+            return userRepository.findByUsername(userDetails.getUsername())
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+        if (principal instanceof OAuth2User oAuth2User) {
+            String email = oAuth2User.getAttribute("email");
+            String username = (email != null && !email.isBlank()) ? email : oAuth2User.getName();
+            return userRepository.findByUsername(username)
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+        if (principal instanceof String username && !"anonymousUser".equalsIgnoreCase(username)) {
+            return userRepository.findByUsername(username)
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+
+        throw new IllegalArgumentException("Khong xac dinh duoc nguoi dung hien tai.");
     }
 
     private boolean isBuyNowMode(String checkoutMode) {

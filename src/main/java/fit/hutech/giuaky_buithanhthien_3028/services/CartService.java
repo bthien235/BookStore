@@ -19,6 +19,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -163,8 +164,8 @@ public class CartService {
     }
 
     public void saveCart(@NotNull HttpSession session) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User currentUser = (User) authentication.getPrincipal();
+        User currentUser = resolveCurrentUser()
+                .orElseThrow(() -> new IllegalArgumentException("Khong xac dinh duoc nguoi dung hien tai."));
         Address defaultAddress = addressService.getDefaultAddressOrNull(currentUser.getId());
         if (defaultAddress == null) {
             throw new IllegalArgumentException("Vui lòng thêm địa chỉ giao hàng trước khi đặt hàng.");
@@ -365,6 +366,14 @@ public class CartService {
             return userRepository.findByUsername(userDetails.getUsername());
         }
 
+        if (principal instanceof OAuth2User oAuth2User) {
+            String email = oAuth2User.getAttribute("email");
+            if (email != null && !email.isBlank()) {
+                return userRepository.findByUsername(email);
+            }
+            return userRepository.findByUsername(oAuth2User.getName());
+        }
+
         if (principal instanceof String principalName && !"anonymousUser".equalsIgnoreCase(principalName)) {
             return userRepository.findByUsername(principalName);
         }
@@ -372,3 +381,5 @@ public class CartService {
         return Optional.empty();
     }
 }
+
+

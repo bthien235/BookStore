@@ -96,12 +96,13 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr th:each="item : ${invoice.itemInvoices}">
+                            <tr th:each="item : ${invoice.itemInvoices}"
+                                th:with="unitPrice=${item.unitPrice != null ? item.unitPrice : 0}, qty=${item.quantity != null ? item.quantity : 0}">
                                 <td th:text="${item.book != null ? item.book.title : 'N/A'}"></td>
-                                <td th:text="${item.quantity}"></td>
-                                <td th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                                <td th:text="${qty}"></td>
+                                <td th:text="${#numbers.formatDecimal(unitPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
                                 <td class="fw-semibold text-danger"
-                                    th:text="${#numbers.formatDecimal(item.unitPrice * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                                    th:text="${#numbers.formatDecimal(unitPrice * qty, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
                             </tr>
                             </tbody>
                         </table>

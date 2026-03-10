@@ -3,6 +3,7 @@ package fit.hutech.giuaky_buithanhthien_3028.controllers;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.services.AddressService;
 import fit.hutech.giuaky_buithanhthien_3028.services.GhnLocationService;
+import fit.hutech.giuaky_buithanhthien_3028.services.UserService;
 import fit.hutech.giuaky_buithanhthien_3028.viewmodels.AddressFormVm;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -22,6 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AddressController {
     private final AddressService addressService;
     private final GhnLocationService ghnLocationService;
+    private final UserService userService;
 
     @GetMapping
     public String listAddresses(@RequestParam(value = "editId", required = false) Long editId,
@@ -120,7 +124,30 @@ public class AddressController {
 
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return (User) authentication.getPrincipal();
+        Object principal = authentication.getPrincipal();
+
+        if (principal instanceof User user) {
+            return user;
+        }
+
+        if (principal instanceof UserDetails userDetails) {
+            return userService.findByUsername(userDetails.getUsername())
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+
+        if (principal instanceof OAuth2User oAuth2User) {
+            String email = oAuth2User.getAttribute("email");
+            String username = (email != null && !email.isBlank()) ? email : oAuth2User.getName();
+            return userService.findByUsername(username)
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+
+        if (principal instanceof String username && !"anonymousUser".equals(username)) {
+            return userService.findByUsername(username)
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tai khoan hien tai."));
+        }
+
+        throw new IllegalArgumentException("Khong xac dinh duoc nguoi dung hien tai.");
     }
 
     @GetMapping("/ghn/provinces")
