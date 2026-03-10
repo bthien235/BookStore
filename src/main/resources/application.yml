@@ -1,6 +1,10 @@
 server:
   port: ${SERVER_PORT:8080}
 spring:
+  thymeleaf:
+    encoding: UTF-8
+    servlet:
+      content-type: text/html; charset=UTF-8
   application:
     name: giuaky_buithanhthien_3028
   datasource:
@@ -34,6 +38,11 @@ spring:
             scope:
               - email
               - profile
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
 momo:
   partner-code: ${MOMO_PARTNER_CODE:}
   return-url: ${MOMO_RETURN_URL:http://localhost:8080/api/momo/return}

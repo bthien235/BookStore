@@ -1,65 +1,65 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Add Book</title>
+    <title>Thêm sách</title>
     <th:block th:replace="~{layout::link-css}"></th:block>
     <th:block th:replace="~{layout::custom-css}"></th:block>
 </head>
 <body>
 <th:block th:replace="~{layout::header}"></th:block>
 <div class="container mt-4">
-    <h1>Add Book</h1>
-    <form th:action="@{/books/add}" th:object="${bookForm}" method="post" enctype="multipart/form-data">
+    <h1>Thêm sách</h1>
+    <form th:action="@{/admin/books/add}" th:object="${bookForm}" method="post" enctype="multipart/form-data">
         <div class="mb-3">
-            <label class="form-label" for="title">Title:</label>
-            <input class="form-control" type="text" th:field="*{title}" id="title" placeholder="Enter title">
+            <label class="form-label" for="title">Tên sách:</label>
+            <input class="form-control" type="text" th:field="*{title}" id="title" placeholder="Nhập tên sách">
             <span class="text-danger" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="author">Author:</label>
-            <input class="form-control" type="text" th:field="*{author}" id="author" placeholder="Enter author">
+            <label class="form-label" for="author">Tác giả:</label>
+            <input class="form-control" type="text" th:field="*{author}" id="author" placeholder="Nhập tác giả">
             <span class="text-danger" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></span>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="shortDescription">Short Description:</label>
+            <label class="form-label" for="shortDescription">Mô tả ngắn:</label>
             <textarea class="form-control" th:field="*{shortDescription}" id="shortDescription" rows="3"
-                      placeholder="Enter short description (max 500 chars)"></textarea>
+                      placeholder="Nhập mô tả ngắn"></textarea>
             <span class="text-danger" th:if="${#fields.hasErrors('shortDescription')}" th:errors="*{shortDescription}"></span>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="price">Price:</label>
-            <input class="form-control" type="text" th:field="*{price}" id="price" placeholder="Enter price">
+            <label class="form-label" for="price">Giá:</label>
+            <input class="form-control" type="text" th:field="*{price}" id="price" placeholder="Nhập giá">
             <span class="text-danger" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="stock">Stock:</label>
-            <input class="form-control" type="number" min="0" th:field="*{stock}" id="stock" placeholder="Enter stock">
+            <label class="form-label" for="stock">Tồn kho:</label>
+            <input class="form-control" type="number" min="0" th:field="*{stock}" id="stock" placeholder="Nhập tồn kho">
             <span class="text-danger" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></span>
         </div>
         <div class="mb-3">
-            <label class="form-label d-block">Image Source:</label>
+            <label class="form-label d-block">Nguồn ảnh:</label>
             <div class="form-check form-check-inline">
                 <input class="form-check-input" type="radio" name="imageMode" id="imageModeUrl" value="URL" checked>
-                <label class="form-check-label" for="imageModeUrl">Image URL</label>
+                <label class="form-check-label" for="imageModeUrl">URL ảnh</label>
             </div>
             <div class="form-check form-check-inline">
                 <input class="form-check-input" type="radio" name="imageMode" id="imageModeUpload" value="UPLOAD">
-                <label class="form-check-label" for="imageModeUpload">Upload Image</label>
+                <label class="form-check-label" for="imageModeUpload">Tải ảnh lên</label>
             </div>
         </div>
         <div class="mb-3" id="imageUrlGroup">
-            <label class="form-label" for="imageUrl">Image URL:</label>
+            <label class="form-label" for="imageUrl">URL ảnh:</label>
             <input class="form-control" type="url" th:field="*{imageUrl}" id="imageUrl" placeholder="https://example.com/book.jpg">
         </div>
         <div class="mb-3" id="imageFileGroup">
-            <label class="form-label" for="imageFile">Upload Image:</label>
+            <label class="form-label" for="imageFile">Tải ảnh lên:</label>
             <input class="form-control" type="file" id="imageFile" name="imageFile" accept="image/*">
         </div>
         <div class="mb-3">
-            <label class="form-label" for="category">Category:</label>
+            <label class="form-label" for="category">Danh mục:</label>
             <select class="form-control" id="category" th:field="*{categoryId}">
-                <option value="">-- Select Category --</option>
+                <option value="">-- Chọn danh mục --</option>
                 <option th:each="category : ${categories}" th:value="${category.id}"
                         th:text="${category.name}"></option>
             </select>
@@ -67,8 +67,8 @@
             <span class="text-danger" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></span>
             <span class="text-danger" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
         </div>
-        <button type="submit" class="btn btn-primary">Save</button>
-        <a class="btn btn-secondary" th:href="@{/books}">Back to List</a>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a class="btn btn-secondary" th:href="@{/admin/books}">Quay lại</a>
     </form>
 </div>
 <th:block th:replace="~{layout::footer}"></th:block>
@@ -100,3 +100,4 @@
 </script>
 </body>
 </html>
+

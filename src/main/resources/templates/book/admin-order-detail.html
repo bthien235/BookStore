@@ -31,7 +31,7 @@
                         </div>
                         <div class="col-md-6 mb-2">
                             <div class="text-muted">Khách hàng</div>
-                            <div th:text="${invoice.user != null ? invoice.user.username : 'N/A'}"></div>
+                            <div th:text="${invoice.user != null ? invoice.user.username : 'Không có'}"></div>
                         </div>
                         <div class="col-md-6 mb-2">
                             <div class="text-muted">Ngày đặt</div>
@@ -61,7 +61,7 @@
                             <tbody>
                             <tr th:each="item : ${invoice.itemInvoices}"
                                 th:with="unitPrice=${item.unitPrice != null ? item.unitPrice : 0}, qty=${item.quantity != null ? item.quantity : 0}">
-                                <td th:text="${item.book != null ? item.book.title : 'N/A'}"></td>
+                                <td th:text="${item.book != null ? item.book.title : 'Không có'}"></td>
                                 <td th:text="${qty}"></td>
                                 <td th:text="${#numbers.formatDecimal(unitPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
                                 <td class="fw-semibold text-danger"
@@ -78,9 +78,9 @@
             <div class="card mb-3">
                 <div class="card-header">Thông tin giao hàng</div>
                 <div class="card-body">
-                    <div class="mb-1 fw-semibold" th:text="${invoice.receiverName != null ? invoice.receiverName : 'N/A'}"></div>
-                    <div class="mb-1" th:text="${invoice.receiverPhone != null ? invoice.receiverPhone : 'N/A'}"></div>
-                    <div class="text-muted" th:text="${invoice.receiverAddress != null ? invoice.receiverAddress : 'N/A'}"></div>
+                    <div class="mb-1 fw-semibold" th:text="${invoice.receiverName != null ? invoice.receiverName : 'Không có'}"></div>
+                    <div class="mb-1" th:text="${invoice.receiverPhone != null ? invoice.receiverPhone : 'Không có'}"></div>
+                    <div class="text-muted" th:text="${invoice.receiverAddress != null ? invoice.receiverAddress : 'Không có'}"></div>
                 </div>
             </div>
 
@@ -161,3 +161,4 @@
 </body>
 
 </html>
+

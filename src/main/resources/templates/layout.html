@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initialscale=1.0">
-    <title>My App</title>
+    <title>Nhà sách</title>
 <link th:fragment="link-css" rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
     <link th:fragment="custom-css" rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
@@ -25,7 +25,7 @@
                     const sidebarItems = document.querySelectorAll(".admin-sidebar-item");
 
                     const resolveGroup = (path) => {
-                        if (path.startsWith("/books") || path.startsWith("/categories")) return "catalog";
+                        if (path.startsWith("/admin/books") || path.startsWith("/admin/categories")) return "catalog";
                         if (path.startsWith("/admin/orders") || path.startsWith("/admin/vouchers")) return "sales";
                         if (path.startsWith("/orders") || path.startsWith("/addresses") || path.startsWith("/cart")) return "customers";
                         return "dashboard";
@@ -89,9 +89,9 @@
                 <div class="admin-sidebar-head">
                     <a class="admin-brand" href="/admin/dashboard">
                         <i class="fas fa-store"></i>
-                        <span class="admin-brand-text">Admin Panel</span>
+                        <span class="admin-brand-text">Quản trị</span>
                     </a>
-                    <button id="adminSidebarToggle" class="admin-sidebar-toggle" type="button" title="Ghim/mở sidebar">
+                    <button id="adminSidebarToggle" class="admin-sidebar-toggle" type="button" title="Thu gọn/mở rộng">
                         <i class="fas fa-bars"></i>
                     </button>
                 </div>
@@ -99,22 +99,22 @@
                     <a class="admin-sidebar-item" data-group="dashboard"
                        href="/admin/dashboard">
                         <i class="fas fa-chart-line"></i>
-                        <span class="admin-sidebar-label">Dashboard</span>
+                        <span class="admin-sidebar-label">Tổng quan</span>
                     </a>
                     <a class="admin-sidebar-item" data-group="catalog"
-                       href="/books">
+                       href="/admin/books">
                         <i class="fas fa-book"></i>
-                        <span class="admin-sidebar-label">Catalog</span>
+                        <span class="admin-sidebar-label">Sách</span>
                     </a>
                     <a class="admin-sidebar-item" data-group="sales"
                        href="/admin/orders">
                         <i class="fas fa-receipt"></i>
-                        <span class="admin-sidebar-label">Sales</span>
+                        <span class="admin-sidebar-label">Bán hàng</span>
                     </a>
                     <a class="admin-sidebar-item" data-group="customers"
                        href="/orders">
                         <i class="fas fa-users"></i>
-                        <span class="admin-sidebar-label">Customer</span>
+                        <span class="admin-sidebar-label">Khách hàng</span>
                     </a>
                 </nav>
             </aside>
@@ -123,33 +123,33 @@
                 <div class="container-fluid">
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                             data-bs-target="#adminSubmenu" aria-controls="adminSubmenu"
-                            aria-expanded="false" aria-label="Toggle navigation">
+                            aria-expanded="false" aria-label="Mở menu">
                         <span class="navbar-toggler-icon"></span>
                     </button>
                     <div class="collapse navbar-collapse" id="adminSubmenu">
                         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                             <li class="nav-item admin-submenu-item" data-group="dashboard">
-                                <a class="nav-link" href="/admin/dashboard">Dashboard Home</a>
+                                <a class="nav-link" href="/admin/dashboard">Tổng quan</a>
                             </li>
                             <li class="nav-item admin-submenu-item" data-group="dashboard">
-                                <a class="nav-link" href="/admin/orders">Đơn hàng gần đây</a>
+                                <a class="nav-link" href="/admin/orders">Đơn gần đây</a>
                             </li>
                             <li class="nav-item admin-submenu-item" data-group="dashboard">
                                 <a class="nav-link" href="/admin/vouchers">Voucher đang chạy</a>
                             </li>
 
                             <li class="nav-item admin-submenu-item d-none" data-group="catalog">
-                                <a class="nav-link" href="/books">Danh sách sách</a>
+                                <a class="nav-link" href="/admin/books">Danh sách sách</a>
                             </li>
                             <li class="nav-item admin-submenu-item d-none" data-group="catalog">
-                                <a class="nav-link" href="/books/add">Thêm/Cập nhật sách</a>
+                                <a class="nav-link" href="/admin/books/add">Thêm/sửa sách</a>
                             </li>
                             <li class="nav-item admin-submenu-item d-none" data-group="catalog">
-                                <a class="nav-link" href="/categories">Danh mục</a>
+                                <a class="nav-link" href="/admin/categories">Danh mục</a>
                             </li>
 
                             <li class="nav-item admin-submenu-item d-none" data-group="sales">
-                                <a class="nav-link" href="/admin/orders">Quản lý đơn hàng</a>
+                                <a class="nav-link" href="/admin/orders">Quản lý đơn</a>
                             </li>
                             <li class="nav-item admin-submenu-item d-none" data-group="sales">
                                 <a class="nav-link" href="/admin/vouchers">Quản lý voucher</a>
@@ -170,7 +170,7 @@
                         </ul>
                         <div class="d-flex align-items-center">
                             <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-                                <button class="btn btn-outline-danger" type="submit">Logout</button>
+                                <button class="btn btn-outline-danger" type="submit">Đăng xuất</button>
                             </form>
                         </div>
                     </div>
@@ -183,38 +183,38 @@
                 <a class="navbar-brand" href="/">HUTECH</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                         data-bs-target="#userNavbar" aria-controls="userNavbar"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Mở menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="userNavbar">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${currentUri == '/'} ? ' active' : ''" href="/">Home</a>
+                            <a class="nav-link" th:classappend="${currentUri == '/'} ? ' active' : ''" href="/">Trang chủ</a>
                         </li>
                         <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
-                            <a class="nav-link" th:classappend="${currentUri.startsWith('/books')} ? ' active' : ''" href="/books">List Book</a>
+                            <a class="nav-link" th:classappend="${currentUri.startsWith('/books')} ? ' active' : ''" href="/books">Sách</a>
                         </li>
                         <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
                             <a class="nav-link" th:classappend="${currentUri.startsWith('/cart')} ? ' active' : ''" href="/cart">
-                                <i class="fas fa-shopping-cart"></i> Cart
+                                <i class="fas fa-shopping-cart"></i> Giỏ hàng
                             </a>
                         </li>
                         <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
                             <a class="nav-link" th:classappend="${currentUri.startsWith('/orders')} ? ' active' : ''" href="/orders">
-                                <i class="fas fa-history"></i> Order History
+                                <i class="fas fa-history"></i> Đơn hàng
                             </a>
                         </li>
                         <li class="nav-item" sec:authorize="hasAnyAuthority('ADMIN', 'USER')">
                             <a class="nav-link" th:classappend="${currentUri.startsWith('/addresses')} ? ' active' : ''" href="/addresses">
-                                <i class="fas fa-map-marker-alt"></i> Addresses
+                                <i class="fas fa-map-marker-alt"></i> Địa chỉ
                             </a>
                         </li>
                     </ul>
                     <div class="d-flex align-items-center gap-2">
                         <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-                            <button class="btn btn-outline-danger" type="submit">Logout</button>
+                            <button class="btn btn-outline-danger" type="submit">Đăng xuất</button>
                         </form>
-                        <a sec:authorize="!isAuthenticated()" class="btn btn-outline-primary" href="/login">Login</a>
+                        <a sec:authorize="!isAuthenticated()" class="btn btn-outline-primary" href="/login">Đăng nhập</a>
                     </div>
                 </div>
             </div>
@@ -234,3 +234,4 @@
 </body>
 
 </html>
+

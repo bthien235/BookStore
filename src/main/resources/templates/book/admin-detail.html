@@ -1,0 +1,28 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+<div class="container py-4">
+    <a class="btn btn-link ps-0" th:href="@{/admin/books}">Quay lại</a>
+    <h1 class="h3" th:text="${book.title}"></h1>
+    <p><strong>Tác giả:</strong> <span th:text="${book.author}"></span></p>
+    <p><strong>Danh mục:</strong> <span th:text="${book.category != null ? book.category.name : ''}"></span></p>
+    <p><strong>Giá:</strong> <span th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span></p>
+    <p><strong>Tồn kho:</strong> <span th:text="${book.stock}"></span></p>
+    <p><strong>Mô tả:</strong> <span th:text="${book.shortDescription}"></span></p>
+
+    <div class="d-flex gap-2 mt-3">
+        <a class="btn btn-primary" th:href="@{/admin/books/edit/{id}(id=${book.id})}">Sửa</a>
+        <a class="btn btn-danger" th:href="@{/admin/books/delete/{id}(id=${book.id})}">Ẩn</a>
+    </div>
+</div>
+<th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

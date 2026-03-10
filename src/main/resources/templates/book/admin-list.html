@@ -1,0 +1,197 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+    <style>
+        .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .stock-badge.in-stock {
+            background: #ebf7ef;
+            color: #1f6f43;
+        }
+        .stock-badge.low-stock {
+            background: #fff4e5;
+            color: #8a5a00;
+        }
+        .stock-badge.out-stock {
+            background: #fdecec;
+            color: #99222d;
+        }
+        .book-thumb {
+            width: 60px;
+            height: 84px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+            background: #f5f5f5;
+        }
+        .admin-action-cell {
+            min-width: 220px;
+            white-space: nowrap;
+        }
+        .admin-stock-col {
+            min-width: 150px;
+            white-space: nowrap;
+        }
+        .page-link {
+            color: #111;
+        }
+        .admin-pagination {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 20px;
+        }
+        .admin-pagination .page-item {
+            display: inline-flex;
+        }
+    </style>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+<div class="container py-3">
+    <div th:if="${bookError}" class="alert alert-danger" th:text="${bookError}"></div>
+    <div th:if="${bookMessage}" class="alert alert-success" th:text="${bookMessage}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 m-0">Quản lý sách</h1>
+        <a class="btn btn-dark" th:href="@{/admin/books/add}">Thêm sách</a>
+    </div>
+
+    <form class="card card-body mb-3" method="get" th:action="@{/admin/books}">
+        <input type="hidden" name="pageNo" value="0">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label mb-1">Từ khóa</label>
+                <input class="form-control" type="text" name="keyword" th:value="${keyword}" placeholder="Tên sách hoặc tác giả">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Danh mục</label>
+                <select class="form-select" name="categoryId">
+                    <option value="">Tất cả</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:selected="${categoryId != null and category.id == categoryId}"
+                            th:text="${category.name}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Giá từ</label>
+                <input class="form-control" type="number" min="0" step="1000" name="minPrice" th:value="${minPrice}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Giá đến</label>
+                <input class="form-control" type="number" min="0" step="1000" name="maxPrice" th:value="${maxPrice}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Tồn kho</label>
+                <select class="form-select" name="stockState">
+                    <option value="">Tất cả</option>
+                    <option value="IN_STOCK" th:selected="${stockState == 'IN_STOCK'}">Còn hàng</option>
+                    <option value="LOW_STOCK" th:selected="${stockState == 'LOW_STOCK'}">Sắp hết</option>
+                    <option value="OUT_OF_STOCK" th:selected="${stockState == 'OUT_OF_STOCK'}">Hết hàng</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label mb-1">Sắp xếp</label>
+                <select class="form-select" name="sortBy">
+                    <option value="newest" th:selected="${sortBy == 'newest'}">Mới</option>
+                    <option value="oldest" th:selected="${sortBy == 'oldest'}">Cũ</option>
+                    <option value="price_asc" th:selected="${sortBy == 'price_asc'}">Giá tăng</option>
+                    <option value="price_desc" th:selected="${sortBy == 'price_desc'}">Giá giảm</option>
+                    <option value="title_asc" th:selected="${sortBy == 'title_asc'}">A-Z</option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-3 d-flex gap-2">
+            <button class="btn btn-dark" type="submit">Lọc</button>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/books}">Đặt lại</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>Ảnh</th>
+                <th>Tên sách</th>
+                <th>Tác giả</th>
+                <th>Mô tả ngắn</th>
+                <th>Giá</th>
+                <th class="admin-stock-col">Tồn kho</th>
+                <th>Danh mục</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(books)}">
+                <td colspan="9" class="text-center py-4">Không có sách phù hợp bộ lọc.</td>
+            </tr>
+            <tr th:each="book : ${books}">
+                <td th:text="${book.id}"></td>
+                <td>
+                    <img th:if="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}"
+                         th:src="${book.imageUrl}" alt="Ảnh sách" class="book-thumb">
+                    <span th:unless="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}" class="text-muted">Không có ảnh</span>
+                </td>
+                <td>
+                    <a th:href="@{/admin/books/{id}(id=${book.id})}" th:text="${book.title}" class="fw-semibold text-decoration-none"></a>
+                </td>
+                <td th:text="${book.author}"></td>
+                <td th:text="${book.shortDescription != null and !#strings.isEmpty(book.shortDescription) ? book.shortDescription : 'Chưa có mô tả'}"></td>
+                <td th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                <td class="admin-stock-col">
+                    <span th:if="${book.stock != null and book.stock > 5}" class="stock-badge in-stock">Còn hàng (<span th:text="${book.stock}"></span>)</span>
+                    <span th:if="${book.stock != null and book.stock > 0 and book.stock <= 5}" class="stock-badge low-stock">Sắp hết (<span th:text="${book.stock}"></span>)</span>
+                    <span th:if="${book.stock == null or book.stock <= 0}" class="stock-badge out-stock">Hết hàng</span>
+                </td>
+                <td th:text="${book.category != null ? book.category.name : ''}"></td>
+                <td class="admin-action-cell">
+                    <a class="btn btn-outline-dark btn-sm" th:href="@{/admin/books/{id}(id=${book.id})}">Chi tiết</a>
+                    <a class="btn btn-primary btn-sm" th:href="@{/admin/books/edit/{id}(id=${book.id})}">Sửa</a>
+                    <a class="btn btn-danger btn-sm"
+                       th:href="@{/admin/books/delete/{id}(id=${book.id})}"
+                       onclick="return confirm('Bạn có chắc muốn ẩn sách này?')">Ẩn</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${totalPages > 1}">
+        <ul class="pagination justify-content-center admin-pagination">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/admin/books(pageNo=${currentPage - 1},pageSize=${pageSize},sortBy=${sortBy},keyword=${keyword},categoryId=${categoryId},minPrice=${minPrice},maxPrice=${maxPrice},stockState=${stockState})}">
+                    Trước
+                </a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i} ? 'active'">
+                <a class="page-link"
+                   th:text="${i + 1}"
+                   th:href="@{/admin/books(pageNo=${i},pageSize=${pageSize},sortBy=${sortBy},keyword=${keyword},categoryId=${categoryId},minPrice=${minPrice},maxPrice=${maxPrice},stockState=${stockState})}"></a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/admin/books(pageNo=${currentPage + 1},pageSize=${pageSize},sortBy=${sortBy},keyword=${keyword},categoryId=${categoryId},minPrice=${minPrice},maxPrice=${maxPrice},stockState=${stockState})}">
+                    Sau
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+<th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>
