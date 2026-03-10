@@ -289,6 +289,15 @@
                                     Thêm vào giỏ
                                 </button>
                             </form>
+                            <form th:action="@{/books/buy-now}" method="post" class="d-inline">
+                                <input type="hidden" name="id" th:value="${book.id}">
+                                <input type="hidden" name="quantity" value="1">
+                                <input type="hidden" name="returnUrl"
+                                       th:value="@{/books(pageNo=${currentPage},pageSize=${pageSize},sortBy=${sortBy},keyword=${keyword},categoryId=${categoryId},minPrice=${minPrice},maxPrice=${maxPrice},stockState=${stockState})}">
+                                <button type="submit" class="btn btn-danger btn-sm" th:disabled="${book.stock == null or book.stock <= 0}">
+                                    Mua ngay
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </article>

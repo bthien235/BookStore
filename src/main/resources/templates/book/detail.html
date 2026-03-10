@@ -85,6 +85,10 @@
                 <button type="submit" class="btn btn-dark" th:disabled="${book.stock == null or book.stock <= 0}">
                     Thêm vào giỏ
                 </button>
+                <button type="submit" class="btn btn-danger" th:formaction="@{/books/buy-now}"
+                        th:disabled="${book.stock == null or book.stock <= 0}">
+                    Mua ngay
+                </button>
             </form>
         </div>
     </div>

@@ -1,5 +1,6 @@
 package fit.hutech.giuaky_buithanhthien_3028.controllers;
 
+import fit.hutech.giuaky_buithanhthien_3028.daos.Cart;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Address;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.enums.PaymentMethod;
@@ -29,12 +30,16 @@ import java.util.Map;
 @RequestMapping("/cart")
 @RequiredArgsConstructor
 public class CartController {
+    private static final String CHECKOUT_MODE_CART = "cart";
+    private static final String CHECKOUT_MODE_BUY_NOW = "buy-now";
+
     private final CartService cartService;
     private final AddressService addressService;
     private final PricingService pricingService;
 
     @GetMapping
     public String showCart(HttpSession session, @NotNull Model model) {
+        session.removeAttribute(MomoService.SESSION_CHECKOUT_MODE);
         var cart = cartService.getCart(session);
         int totalQuantity = cart.getCartItems().stream()
                 .mapToInt(item -> item.getQuantity())
@@ -100,14 +105,17 @@ public class CartController {
 
     @GetMapping("/checkout")
     public String showCheckoutPage(HttpSession session,
+                                   @RequestParam(value = "mode", required = false) String checkoutMode,
                                    @RequestParam(value = "addressId", required = false) Long addressId,
                                    @RequestParam(value = "voucherCode", required = false) String voucherCode,
                                    @NotNull Model model,
                                    RedirectAttributes redirectAttributes) {
+        String normalizedMode = resolveRequestedCheckoutMode(session, checkoutMode);
+        session.setAttribute(MomoService.SESSION_CHECKOUT_MODE, normalizedMode);
         try {
-            var cart = cartService.getCart(session);
+            Cart cart = resolveCheckoutCart(session, normalizedMode);
             if (cart.getCartItems().isEmpty()) {
-                return "redirect:/cart";
+                return CHECKOUT_MODE_BUY_NOW.equals(normalizedMode) ? "redirect:/books" : "redirect:/cart";
             }
             cartService.validateCartStock(cart);
 
@@ -132,10 +140,11 @@ public class CartController {
             model.addAttribute("selectedAddressId", selectedAddress.getId());
             model.addAttribute("voucherCode", voucherCode == null ? "" : voucherCode);
             model.addAttribute("checkoutSummary", pricing);
+            model.addAttribute("checkoutMode", normalizedMode);
             return "book/checkout";
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("cartError", e.getMessage());
-            return "redirect:/cart";
+            return "redirect:/cart/checkout?mode=" + normalizedMode;
         }
     }
 
@@ -143,23 +152,37 @@ public class CartController {
     public String processCheckout(HttpSession session,
                                   @RequestParam PaymentMethod paymentMethod,
                                   @RequestParam Long addressId,
+                                  @RequestParam(value = "checkoutMode", required = false) String checkoutMode,
                                   @RequestParam(required = false) String voucherCode,
                                   RedirectAttributes redirectAttributes) {
+        String normalizedMode = resolveRequestedCheckoutMode(session, checkoutMode);
         try {
+            Cart checkoutCart = resolveCheckoutCart(session, normalizedMode);
+            if (checkoutCart.getCartItems().isEmpty()) {
+                throw new IllegalArgumentException("Gio hang dang trong.");
+            }
+
             User currentUser = getCurrentUser();
-            cartService.validateCartStock(session);
+            cartService.validateCartStock(checkoutCart);
             if (paymentMethod == PaymentMethod.MOMO) {
                 session.setAttribute("paymentMethod", paymentMethod.name());
+                session.setAttribute(MomoService.SESSION_CHECKOUT_MODE, normalizedMode);
                 session.setAttribute(MomoService.SESSION_CHECKOUT_ADDRESS_ID, addressId);
                 session.setAttribute(MomoService.SESSION_CHECKOUT_VOUCHER_CODE, normalizeVoucher(voucherCode));
                 return "redirect:/api/momo/create";
             }
-            cartService.saveCart(session, currentUser, addressId, normalizeVoucher(voucherCode));
-            redirectAttributes.addFlashAttribute("cartMessage", "Đặt hàng thành công.");
+            if (CHECKOUT_MODE_BUY_NOW.equals(normalizedMode)) {
+                cartService.saveCartFromCheckoutCart(checkoutCart, currentUser, addressId, normalizeVoucher(voucherCode));
+                cartService.clearBuyNowCart(session);
+            } else {
+                cartService.saveCart(session, currentUser, addressId, normalizeVoucher(voucherCode));
+            }
+            session.removeAttribute(MomoService.SESSION_CHECKOUT_MODE);
+            redirectAttributes.addFlashAttribute("cartMessage", "Dat hang thanh cong.");
             return "redirect:/orders";
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("cartError", e.getMessage());
-            return "redirect:/cart/checkout?addressId=" + addressId;
+            return "redirect:/cart/checkout?mode=" + normalizedMode + "&addressId=" + addressId;
         }
     }
 
@@ -167,10 +190,12 @@ public class CartController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> recalculateCheckout(HttpSession session,
                                                                    @RequestParam Long addressId,
+                                                                   @RequestParam(value = "checkoutMode", required = false) String checkoutMode,
                                                                    @RequestParam(required = false) String voucherCode) {
         Map<String, Object> body = new HashMap<>();
         try {
-            var cart = cartService.getCart(session);
+            String normalizedMode = resolveRequestedCheckoutMode(session, checkoutMode);
+            Cart cart = resolveCheckoutCart(session, normalizedMode);
             cartService.validateCartStock(cart);
 
             User currentUser = getCurrentUser();
@@ -217,5 +242,27 @@ public class CartController {
         }
         String normalized = voucherCode.trim();
         return normalized.isEmpty() ? null : normalized;
+    }
+
+    private String normalizeCheckoutMode(String checkoutMode) {
+        return CHECKOUT_MODE_BUY_NOW.equalsIgnoreCase(checkoutMode) ? CHECKOUT_MODE_BUY_NOW : CHECKOUT_MODE_CART;
+    }
+
+    private String resolveRequestedCheckoutMode(HttpSession session, String checkoutMode) {
+        if (checkoutMode != null && !checkoutMode.isBlank()) {
+            return normalizeCheckoutMode(checkoutMode);
+        }
+        Object sessionMode = session.getAttribute(MomoService.SESSION_CHECKOUT_MODE);
+        if (sessionMode == null) {
+            return CHECKOUT_MODE_CART;
+        }
+        return normalizeCheckoutMode(String.valueOf(sessionMode));
+    }
+
+    private Cart resolveCheckoutCart(HttpSession session, String checkoutMode) {
+        if (CHECKOUT_MODE_BUY_NOW.equals(checkoutMode)) {
+            return cartService.getBuyNowCart(session);
+        }
+        return cartService.getCart(session);
     }
 }

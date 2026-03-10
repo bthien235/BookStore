@@ -1,11 +1,13 @@
 package fit.hutech.giuaky_buithanhthien_3028.controllers;
 
+import fit.hutech.giuaky_buithanhthien_3028.daos.Cart;
 import fit.hutech.giuaky_buithanhthien_3028.daos.Item;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Book;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Category;
 import fit.hutech.giuaky_buithanhthien_3028.services.BookService;
 import fit.hutech.giuaky_buithanhthien_3028.services.CartService;
 import fit.hutech.giuaky_buithanhthien_3028.services.CategoryService;
+import fit.hutech.giuaky_buithanhthien_3028.services.MomoService;
 import fit.hutech.giuaky_buithanhthien_3028.viewmodels.BookFormVm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -154,6 +156,40 @@ public class BookController {
 
         redirectAttributes.addFlashAttribute("cartMessage", "Đã thêm sách vào giỏ hàng.");
         return "redirect:" + redirectTarget;
+    }
+
+    @PostMapping("/buy-now")
+    public String buyNow(HttpSession session,
+                         @RequestParam long id,
+                         @RequestParam(defaultValue = "1") int quantity,
+                         @RequestParam(required = false) String returnUrl,
+                         RedirectAttributes redirectAttributes) {
+        int safeQuantity = Math.max(1, quantity);
+        String redirectTarget = resolveRedirectTarget(returnUrl);
+
+        var bookOpt = bookService.getBookById(id);
+        if (bookOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("cartError", "Khong tim thay sach.");
+            return "redirect:" + redirectTarget;
+        }
+
+        var book = bookOpt.get();
+        int stock = book.getStock() == null ? 0 : book.getStock();
+        if (stock <= 0) {
+            redirectAttributes.addFlashAttribute("cartError", "Sach hien da het hang.");
+            return "redirect:" + redirectTarget;
+        }
+        if (safeQuantity > stock) {
+            redirectAttributes.addFlashAttribute("cartError", "So luong vuot ton kho. Toi da: " + stock + ".");
+            return "redirect:" + redirectTarget;
+        }
+
+        Cart buyNowCart = new Cart();
+        buyNowCart.addItems(new Item(book.getId(), book.getTitle(), book.getPrice(), safeQuantity));
+        cartService.setBuyNowCart(session, buyNowCart);
+        session.setAttribute(MomoService.SESSION_CHECKOUT_MODE, "buy-now");
+
+        return "redirect:/cart/checkout?mode=buy-now";
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")

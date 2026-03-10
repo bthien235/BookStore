@@ -36,6 +36,7 @@ import java.util.Optional;
 @Transactional(rollbackFor = {Exception.class, Throwable.class})
 public class CartService {
     private static final String CART_SESSION_KEY = "cart";
+    private static final String BUY_NOW_CART_SESSION_KEY = "buyNowCart";
 
     private final IInvoiceRepository invoiceRepository;
     private final IItemInvoiceRepository itemInvoiceRepository;
@@ -68,6 +69,19 @@ public class CartService {
     public void removeCart(@NotNull HttpSession session) {
         session.removeAttribute(CART_SESSION_KEY);
         persistCartToCurrentUser(new Cart());
+    }
+
+    public void setBuyNowCart(@NotNull HttpSession session, @NotNull Cart buyNowCart) {
+        session.setAttribute(BUY_NOW_CART_SESSION_KEY, buyNowCart);
+    }
+
+    public Cart getBuyNowCart(@NotNull HttpSession session) {
+        Cart buyNowCart = (Cart) session.getAttribute(BUY_NOW_CART_SESSION_KEY);
+        return buyNowCart == null ? new Cart() : buyNowCart;
+    }
+
+    public void clearBuyNowCart(@NotNull HttpSession session) {
+        session.removeAttribute(BUY_NOW_CART_SESSION_KEY);
     }
 
     public int getSumQuantity(@NotNull HttpSession session) {
@@ -160,41 +174,47 @@ public class CartService {
 
     public Invoice saveCart(@NotNull HttpSession session, User currentUser, Long addressId, String voucherCode) {
         Cart cart = getCart(session);
-        if (cart.getCartItems().isEmpty()) {
-            throw new IllegalArgumentException("Giỏ hàng đang trống.");
-        }
+        Invoice invoice = saveCartFromCheckoutCart(cart, currentUser, addressId, voucherCode);
+        removeCart(session);
+        return invoice;
+    }
 
-        validateCartStock(cart);
+    public Invoice saveCartFromCheckoutCart(@NotNull Cart checkoutCart, User currentUser, Long addressId, String voucherCode) {
+        validateCheckoutCart(checkoutCart);
+        validateCartStock(checkoutCart);
         Address selectedAddress = addressService.getAddressOfUser(addressId, currentUser.getId());
-        PricingService.CheckoutPricing pricing = pricingService.calculateCheckout(cart, selectedAddress, voucherCode, currentUser.getId());
+        PricingService.CheckoutPricing pricing = pricingService.calculateCheckout(checkoutCart, selectedAddress, voucherCode, currentUser.getId());
 
-        cart.getCartItems().forEach(item -> deductStock(item.getBookId(), item.getQuantity()));
+        checkoutCart.getCartItems().forEach(item -> deductStock(item.getBookId(), item.getQuantity()));
 
         Invoice invoice = buildInvoice(currentUser, selectedAddress, pricing, "CASH", "PAID", OrderStatus.CONFIRMED);
         invoice = invoiceRepository.save(invoice);
-        saveInvoiceItems(cart, invoice);
+        saveInvoiceItems(checkoutCart, invoice);
         pricingService.consumeVoucher(pricing.voucher(), currentUser, invoice.getId());
-        orderService.setInitialStatus(invoice, OrderStatus.CONFIRMED, currentUser.getUsername(), "Đơn hàng tiền mặt đã được tạo.");
-
-        removeCart(session);
+        orderService.setInitialStatus(invoice, OrderStatus.CONFIRMED, currentUser.getUsername(), "Don hang tien mat da duoc tao.");
         return invoice;
     }
 
     public Invoice createPendingMomoInvoice(@NotNull HttpSession session, User currentUser, Long addressId, String voucherCode, String paymentMethod) {
         Cart cart = getCart(session);
-        if (cart.getCartItems().isEmpty()) {
-            throw new IllegalArgumentException("Giỏ hàng đang trống.");
-        }
+        return createPendingMomoInvoiceFromCheckoutCart(cart, currentUser, addressId, voucherCode, paymentMethod);
+    }
 
-        validateCartStock(cart);
+    public Invoice createPendingMomoInvoiceFromCheckoutCart(@NotNull Cart checkoutCart,
+                                                            User currentUser,
+                                                            Long addressId,
+                                                            String voucherCode,
+                                                            String paymentMethod) {
+        validateCheckoutCart(checkoutCart);
+        validateCartStock(checkoutCart);
         Address selectedAddress = addressService.getAddressOfUser(addressId, currentUser.getId());
-        PricingService.CheckoutPricing pricing = pricingService.calculateCheckout(cart, selectedAddress, voucherCode, currentUser.getId());
+        PricingService.CheckoutPricing pricing = pricingService.calculateCheckout(checkoutCart, selectedAddress, voucherCode, currentUser.getId());
 
         Invoice invoice = buildInvoice(currentUser, selectedAddress, pricing, paymentMethod, "PENDING", OrderStatus.PENDING);
         invoice = invoiceRepository.save(invoice);
-        saveInvoiceItems(cart, invoice);
+        saveInvoiceItems(checkoutCart, invoice);
         pricingService.consumeVoucher(pricing.voucher(), currentUser, invoice.getId());
-        orderService.setInitialStatus(invoice, OrderStatus.PENDING, currentUser.getUsername(), "Đơn hàng MoMo đang chờ thanh toán.");
+        orderService.setInitialStatus(invoice, OrderStatus.PENDING, currentUser.getUsername(), "Don hang MoMo dang cho thanh toan.");
         return invoice;
     }
 
@@ -219,6 +239,12 @@ public class CartService {
 
     private int safeStock(Integer stock) {
         return stock == null ? 0 : Math.max(stock, 0);
+    }
+
+    private void validateCheckoutCart(Cart checkoutCart) {
+        if (checkoutCart == null || checkoutCart.getCartItems() == null || checkoutCart.getCartItems().isEmpty()) {
+            throw new IllegalArgumentException("Gio hang dang trong.");
+        }
     }
 
     private Invoice buildInvoice(User currentUser,

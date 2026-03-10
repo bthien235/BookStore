@@ -2,6 +2,7 @@ package fit.hutech.giuaky_buithanhthien_3028.services;
 
 import fit.hutech.giuaky_buithanhthien_3028.config.MomoProperties;
 import fit.hutech.giuaky_buithanhthien_3028.controllers.MomoApiClient;
+import fit.hutech.giuaky_buithanhthien_3028.daos.Cart;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Invoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.enums.OrderStatus;
@@ -26,6 +27,7 @@ import java.util.UUID;
 @Slf4j
 public class MomoService {
 
+    public static final String SESSION_CHECKOUT_MODE = "checkoutMode";
     public static final String SESSION_CHECKOUT_ADDRESS_ID = "checkoutAddressId";
     public static final String SESSION_CHECKOUT_VOUCHER_CODE = "checkoutVoucherCode";
 
@@ -38,7 +40,10 @@ public class MomoService {
 
     @Transactional(rollbackFor = {Exception.class, Throwable.class})
     public CreateMomoResponse createQR(HttpSession session, String paymentMethod) {
-        var cart = cartService.getCart(session);
+        String checkoutMode = resolveCheckoutMode(session.getAttribute(SESSION_CHECKOUT_MODE));
+        Cart cart = isBuyNowMode(checkoutMode)
+                ? cartService.getBuyNowCart(session)
+                : cartService.getCart(session);
         if (cart.getCartItems().isEmpty()) {
             throw new IllegalArgumentException("Giỏ hàng đang trống.");
         }
@@ -54,7 +59,9 @@ public class MomoService {
             throw new IllegalArgumentException("Vui lòng chọn địa chỉ giao hàng trước khi thanh toán MoMo.");
         }
 
-        Invoice invoice = cartService.createPendingMomoInvoice(session, currentUser, addressId, voucherCode, paymentMethod);
+        Invoice invoice = isBuyNowMode(checkoutMode)
+                ? cartService.createPendingMomoInvoiceFromCheckoutCart(cart, currentUser, addressId, voucherCode, paymentMethod)
+                : cartService.createPendingMomoInvoice(session, currentUser, addressId, voucherCode, paymentMethod);
         String orderId = invoice.getId();
 
         String orderInfo = "Thanh toán đơn hàng: " + orderId;
@@ -101,7 +108,12 @@ public class MomoService {
                 .build();
 
         CreateMomoResponse response = momoApiClient.createMomoQR(request);
-        cartService.removeCart(session);
+        if (isBuyNowMode(checkoutMode)) {
+            cartService.clearBuyNowCart(session);
+        } else {
+            cartService.removeCart(session);
+        }
+        session.removeAttribute(SESSION_CHECKOUT_MODE);
         session.removeAttribute(SESSION_CHECKOUT_ADDRESS_ID);
         session.removeAttribute(SESSION_CHECKOUT_VOUCHER_CODE);
         return response;
@@ -171,6 +183,17 @@ public class MomoService {
         }
         String value = String.valueOf(sessionValue).trim();
         return value.isEmpty() ? null : value;
+    }
+
+    private String resolveCheckoutMode(Object sessionValue) {
+        if (sessionValue == null) {
+            return "cart";
+        }
+        return String.valueOf(sessionValue).trim();
+    }
+
+    private boolean isBuyNowMode(String checkoutMode) {
+        return "buy-now".equalsIgnoreCase(checkoutMode);
     }
 
     private String signHmacSHA256(String data, String key) throws Exception {
