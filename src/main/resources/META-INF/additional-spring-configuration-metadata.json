@@ -154,6 +154,16 @@
       "name": "ghn.shipping.fallback-on-error",
       "type": "java.lang.Boolean",
       "description": "Whether to fallback to local shipping rules if GHN fee API fails."
+    },
+    {
+      "name": "app.base-url",
+      "type": "java.lang.String",
+      "description": "Public base URL used to build absolute links in emails."
+    },
+    {
+      "name": "app.security.allowed-origins",
+      "type": "java.lang.String",
+      "description": "Comma-separated allowed origins for landing API access checks."
     }
   ]
 }

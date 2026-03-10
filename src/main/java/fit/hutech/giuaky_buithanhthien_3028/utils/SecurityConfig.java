@@ -57,6 +57,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/uploads/**", "/", "/register", "/error", "/books/search", "/auth/**", "/login", "/oauth2/**", "/login/oauth2/**")
                 .permitAll()
+                .requestMatchers("/forgot-password", "/reset-password")
+                .permitAll()
                 .requestMatchers("/api/landing/**")
                 .access((authentication, context) ->
                         new AuthorizationDecision(landingApiAccessEvaluator.isAllowed(context.getRequest())))

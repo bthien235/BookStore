@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="vi">
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Đăng nhập</title>
@@ -22,11 +22,15 @@
                         <div th:if="${param.logout}" class="alert alert-success">
                             Bạn đã đăng xuất.
                         </div>
+                        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
                         <div class="form-group mb-4">
                             <input type="text" class="form-control" required id="username" name="username" placeholder="Tài khoản">
                         </div>
-                        <div class="form-group mb-4">
+                        <div class="form-group mb-2">
                             <input type="password" class="form-control" required id="password" name="password" placeholder="Mật khẩu">
+                        </div>
+                        <div class="text-end mb-4">
+                            <a href="/forgot-password" class="text-decoration-none">Quên mật khẩu?</a>
                         </div>
                         <div class="d-grid gap-2 form-action">
                             <button type="submit" class="btn btn-primary btn-lg btn-block">Đăng nhập</button>

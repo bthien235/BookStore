@@ -22,54 +22,193 @@
 
             <div th:if="${profileMessage}" class="alert alert-success" th:text="${profileMessage}"></div>
             <div th:if="${profileError}" class="alert alert-danger" th:text="${profileError}"></div>
+            <div th:if="${emailOtpMessage}" class="alert alert-success" th:text="${emailOtpMessage}"></div>
+            <div th:if="${emailOtpError}" class="alert alert-danger" th:text="${emailOtpError}"></div>
+            <div th:if="${emailChangeMessage}" class="alert alert-success" th:text="${emailChangeMessage}"></div>
+            <div th:if="${emailChangeError}" class="alert alert-danger" th:text="${emailChangeError}"></div>
+            <div th:if="${passwordMessage}" class="alert alert-success" th:text="${passwordMessage}"></div>
+            <div th:if="${passwordError}" class="alert alert-danger" th:text="${passwordError}"></div>
 
-            <div class="account-grid">
-                <section class="account-card">
-                    <h3>Thông tin cá nhân</h3>
-                    <form th:action="@{/account/profile}" th:object="${profileForm}" method="post" class="account-form">
-                        <div class="mb-3">
-                            <label class="form-label">Tên đăng nhập</label>
-                            <input class="form-control" th:field="*{username}" readonly>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Email</label>
-                            <input class="form-control" th:field="*{email}" th:readonly="*{oauthAccount}">
-                            <div class="form-text" th:if="*{oauthAccount}">Tài khoản Google không chỉnh sửa email tại đây.</div>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Số điện thoại</label>
-                            <input class="form-control" th:field="*{phone}" placeholder="Nhập 10 chữ số">
-                        </div>
-                        <button class="btn btn-dark" type="submit">Lưu thay đổi</button>
-                    </form>
-                </section>
+            <div class="settings-shell">
+                <section class="settings-main account-card">
+                    <div class="settings-head">
+                        <h3>Thông tin tài khoản</h3>
+                        <span>Mọi thay đổi được bảo mật theo phiên đăng nhập hiện tại.</span>
+                    </div>
 
-                <section class="account-card">
-                    <h3>Tính năng người dùng</h3>
-                    <div class="account-links">
-                        <a class="account-link" href="/addresses">
-                            <i class="fas fa-map-marker-alt"></i>
+                    <div class="settings-section">
+                        <div class="settings-row">
                             <div>
-                                <strong>Địa chỉ giao hàng</strong>
-                                <span>Thêm, sửa và đặt địa chỉ mặc định.</span>
+                                <label>Username</label>
+                                <p th:text="${currentUser.username}"></p>
                             </div>
-                        </a>
-                        <a class="account-link" href="/cart">
-                            <i class="fas fa-shopping-cart"></i>
+                            <span class="settings-chip">Khóa</span>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <div class="settings-row">
                             <div>
-                                <strong>Giỏ hàng</strong>
-                                <span>Kiểm tra sản phẩm trước khi thanh toán.</span>
+                                <label>Số điện thoại</label>
+                                <p th:text="${currentUser.phone != null ? currentUser.phone : 'Chưa cập nhật'}"></p>
                             </div>
-                        </a>
-                        <a class="account-link" href="/orders">
-                            <i class="fas fa-receipt"></i>
+                            <button type="button"
+                                    class="edit-icon-btn"
+                                    title="Chỉnh sửa số điện thoại"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#phoneEditPanel"
+                                    aria-expanded="false"
+                                    aria-controls="phoneEditPanel">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                        </div>
+
+                        <div id="phoneEditPanel"
+                             class="collapse settings-editor"
+                             th:classappend="${profileError != null} ? ' show' : ''">
+                            <form th:action="@{/account/profile}" th:object="${profileForm}" method="post" class="account-form">
+                                <div class="mb-3">
+                                    <label class="form-label">Số điện thoại mới</label>
+                                    <input class="form-control" th:field="*{phone}" placeholder="Nhập 10 chữ số">
+                                </div>
+                                <button class="btn btn-dark" type="submit">Lưu thay đổi</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <div class="settings-row">
                             <div>
-                                <strong>Đơn hàng</strong>
-                                <span>Theo dõi trạng thái đơn đã đặt.</span>
+                                <label>Email hiện tại</label>
+                                <p th:text="${currentUser.email != null ? currentUser.email : 'Chưa có email'}"></p>
                             </div>
-                        </a>
+                            <button type="button"
+                                    class="edit-icon-btn"
+                                    title="Đổi email"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#emailEditPanel"
+                                    aria-expanded="false"
+                                    aria-controls="emailEditPanel">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                        </div>
+
+                        <div id="emailEditPanel"
+                             class="collapse settings-editor"
+                             th:classappend="${emailOtpError != null or emailChangeError != null or emailOtpSent or emailOtpVerified} ? ' show' : ''">
+                            <div class="settings-otp-step">
+                                <span>Bước 1</span>
+                                <form th:action="@{/account/email/send-otp}" method="post">
+                                    <button class="btn btn-outline-dark" type="submit">Gửi OTP về email cũ</button>
+                                </form>
+                            </div>
+
+                            <div class="settings-otp-step" th:if="${emailOtpSent and !emailOtpVerified}">
+                                <span>Bước 2</span>
+                                <form th:action="@{/account/email/verify-otp}" method="post" class="account-form">
+                                    <div class="mb-2">
+                                        <label class="form-label">Nhập mã OTP</label>
+                                        <input class="form-control" name="otpCode" maxlength="6" placeholder="6 chữ số" required>
+                                    </div>
+                                    <button class="btn btn-dark" type="submit">Xác thực OTP</button>
+                                </form>
+                            </div>
+
+                            <div class="settings-otp-step" th:if="${emailOtpVerified}">
+                                <span>Bước 3</span>
+                                <form th:action="@{/account/email/update}" method="post" class="account-form">
+                                    <div class="mb-2">
+                                        <label class="form-label">Email mới</label>
+                                        <input class="form-control" type="email" name="newEmail" placeholder="Nhập email mới" required>
+                                    </div>
+                                    <button class="btn btn-dark" type="submit">Cập nhật email</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <div class="settings-row">
+                            <div>
+                                <label>Mật khẩu</label>
+                                <p>••••••••••••</p>
+                            </div>
+                            <button type="button"
+                                    class="edit-icon-btn"
+                                    title="Đổi mật khẩu"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#passwordEditPanel"
+                                    aria-expanded="false"
+                                    aria-controls="passwordEditPanel">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                        </div>
+
+                        <div id="passwordEditPanel"
+                             class="collapse settings-editor"
+                             th:classappend="${passwordError != null} ? ' show' : ''">
+                            <form th:action="@{/account/change-password}" th:object="${changePasswordForm}" method="post" class="account-form">
+                                <div class="mb-3">
+                                    <label class="form-label">Mật khẩu hiện tại</label>
+                                    <input class="form-control" type="password" th:field="*{currentPassword}" autocomplete="current-password">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Mật khẩu mới</label>
+                                    <input class="form-control" type="password" th:field="*{newPassword}" autocomplete="new-password">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Xác nhận mật khẩu mới</label>
+                                    <input class="form-control" type="password" th:field="*{confirmPassword}" autocomplete="new-password">
+                                </div>
+                                <button class="btn btn-dark" type="submit">Cập nhật mật khẩu</button>
+                            </form>
+                            <a class="d-inline-block mt-3" href="/forgot-password">Quên mật khẩu?</a>
+                        </div>
                     </div>
                 </section>
+
+                <aside class="settings-side">
+                    <div class="account-card side-tools">
+                        <div class="side-tools-head">
+                            <h3>Tiện ích người dùng</h3>
+                            <button type="button"
+                                    class="edit-icon-btn"
+                                    title="Ẩn/hiện tiện ích"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#sideToolsBody"
+                                    aria-expanded="true"
+                                    aria-controls="sideToolsBody">
+                                <i class="fas fa-sliders-h"></i>
+                            </button>
+                        </div>
+
+                        <div id="sideToolsBody" class="collapse show">
+                            <div class="account-links">
+                                <a class="account-link" href="/addresses">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <div>
+                                        <strong>Địa chỉ giao hàng</strong>
+                                        <span>Thêm, sửa và đặt địa chỉ mặc định.</span>
+                                    </div>
+                                </a>
+                                <a class="account-link" href="/cart">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    <div>
+                                        <strong>Giỏ hàng</strong>
+                                        <span>Kiểm tra sản phẩm trước khi thanh toán.</span>
+                                    </div>
+                                </a>
+                                <a class="account-link" href="/orders">
+                                    <i class="fas fa-receipt"></i>
+                                    <div>
+                                        <strong>Đơn hàng</strong>
+                                        <span>Theo dõi trạng thái đơn đã đặt.</span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </div>
     </section>
@@ -78,7 +217,3 @@
 <th:block th:replace="~{layout::footer}"></th:block>
 </body>
 </html>
-
-
-
-

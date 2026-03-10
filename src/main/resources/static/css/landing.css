@@ -456,6 +456,134 @@
     border-color: #bdbdbd;
 }
 
+.settings-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 1rem;
+    align-items: start;
+}
+
+.settings-main {
+    padding: 1.1rem 1.15rem;
+}
+
+.settings-side {
+    position: sticky;
+    top: 96px;
+}
+
+.settings-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+}
+
+.settings-head h3 {
+    margin: 0;
+}
+
+.settings-head span {
+    color: #636363;
+    font-size: 0.88rem;
+}
+
+.settings-section {
+    border: 1px solid var(--mono-soft);
+    border-radius: 11px;
+    background: #fcfcfc;
+    padding: 0.85rem;
+    margin-bottom: 0.82rem;
+}
+
+.settings-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8rem;
+    align-items: center;
+}
+
+.settings-row label {
+    margin: 0 0 0.28rem;
+    color: #666;
+    font-size: 0.83rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+}
+
+.settings-row p {
+    margin: 0;
+    color: #121212;
+    font-size: 1rem;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.settings-chip {
+    border-radius: 999px;
+    border: 1px solid #d5d5d5;
+    background: #f0f0f0;
+    color: #4b4b4b;
+    font-size: 0.74rem;
+    padding: 0.22rem 0.62rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.edit-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid #1a1a1a;
+    background: #fff;
+    color: #1a1a1a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s ease;
+}
+
+.edit-icon-btn:hover {
+    background: #111;
+    color: #fff;
+}
+
+.settings-editor {
+    margin-top: 0.85rem;
+    border-top: 1px dashed #d6d6d6;
+    padding-top: 0.85rem;
+}
+
+.settings-otp-step {
+    display: grid;
+    gap: 0.45rem;
+    margin-bottom: 0.8rem;
+}
+
+.settings-otp-step:last-child {
+    margin-bottom: 0;
+}
+
+.settings-otp-step > span {
+    color: #5d5d5d;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.side-tools-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.78rem;
+}
+
+.side-tools-head h3 {
+    margin: 0;
+}
+
 .block-head {
     display: flex;
     align-items: center;
@@ -780,6 +908,14 @@
 
     .account-grid {
         grid-template-columns: 1fr;
+    }
+
+    .settings-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-side {
+        position: static;
     }
 
     .feature-grid {

@@ -1,6 +1,8 @@
 server:
   port: ${SERVER_PORT:8080}
 spring:
+  config:
+    import: optional:file:.env[.properties]
   thymeleaf:
     encoding: UTF-8
     servlet:
@@ -43,6 +45,17 @@ spring:
       charset: UTF-8
       enabled: true
       force: true
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:true}
 momo:
   partner-code: ${MOMO_PARTNER_CODE:}
   return-url: ${MOMO_RETURN_URL:http://localhost:8080/api/momo/return}
@@ -82,5 +95,6 @@ ghn:
     weight-per-item: ${GHN_WEIGHT_PER_ITEM:300}
     fallback-on-error: ${GHN_FALLBACK_ON_ERROR:true}
 app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
   security:
     allowed-origins: ${APP_ALLOWED_ORIGINS:http://localhost:8080}
