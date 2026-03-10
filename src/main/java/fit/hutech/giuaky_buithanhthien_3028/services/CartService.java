@@ -4,37 +4,44 @@ import fit.hutech.giuaky_buithanhthien_3028.daos.Cart;
 import fit.hutech.giuaky_buithanhthien_3028.daos.Item;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Address;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Book;
+import fit.hutech.giuaky_buithanhthien_3028.entities.CartItemSnapshot;
 import fit.hutech.giuaky_buithanhthien_3028.entities.Invoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.ItemInvoice;
 import fit.hutech.giuaky_buithanhthien_3028.entities.User;
 import fit.hutech.giuaky_buithanhthien_3028.enums.OrderStatus;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IBookRepository;
+import fit.hutech.giuaky_buithanhthien_3028.repositories.ICartItemSnapshotRepository;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IInvoiceRepository;
 import fit.hutech.giuaky_buithanhthien_3028.repositories.IItemInvoiceRepository;
+import fit.hutech.giuaky_buithanhthien_3028.repositories.IUserRepository;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(isolation = Isolation.SERIALIZABLE, rollbackFor = {Exception.class, Throwable.class})
+@Transactional(rollbackFor = {Exception.class, Throwable.class})
 public class CartService {
     private static final String CART_SESSION_KEY = "cart";
 
     private final IInvoiceRepository invoiceRepository;
     private final IItemInvoiceRepository itemInvoiceRepository;
     private final IBookRepository bookRepository;
+    private final ICartItemSnapshotRepository cartItemSnapshotRepository;
+    private final IUserRepository userRepository;
     private final OrderService orderService;
     private final AddressService addressService;
     private final PricingService pricingService;
@@ -43,20 +50,24 @@ public class CartService {
     }
 
     public Cart getCart(@NotNull HttpSession session) {
-        return Optional.ofNullable((Cart) session.getAttribute(CART_SESSION_KEY))
-                .orElseGet(() -> {
-                    Cart cart = new Cart();
-                    session.setAttribute(CART_SESSION_KEY, cart);
-                    return cart;
-                });
+        Cart sessionCart = (Cart) session.getAttribute(CART_SESSION_KEY);
+        if (sessionCart != null) {
+            return sessionCart;
+        }
+
+        Cart cart = loadCartFromCurrentUser().orElseGet(Cart::new);
+        session.setAttribute(CART_SESSION_KEY, cart);
+        return cart;
     }
 
     public void updateCart(@NotNull HttpSession session, Cart cart) {
         session.setAttribute(CART_SESSION_KEY, cart);
+        persistCartToCurrentUser(cart);
     }
 
     public void removeCart(@NotNull HttpSession session) {
         session.removeAttribute(CART_SESSION_KEY);
+        persistCartToCurrentUser(new Cart());
     }
 
     public int getSumQuantity(@NotNull HttpSession session) {
@@ -243,5 +254,95 @@ public class CartService {
             itemInvoice.setBook(getRequiredActiveBook(item.getBookId()));
             itemInvoiceRepository.save(itemInvoice);
         });
+    }
+
+    private Optional<Cart> loadCartFromCurrentUser() {
+        return resolveCurrentUser().map(user -> {
+            Cart loadedCart = new Cart();
+            List<Item> normalizedItems = new ArrayList<>();
+            List<CartItemSnapshot> snapshots = cartItemSnapshotRepository.findByUserId(user.getId());
+            for (CartItemSnapshot snapshotItem : snapshots) {
+                if (snapshotItem == null || snapshotItem.getBook() == null || snapshotItem.getBook().getId() == null) {
+                    continue;
+                }
+                Long bookId = snapshotItem.getBook().getId();
+                Optional<Book> bookOpt = bookRepository.findActiveById(bookId);
+                if (bookOpt.isEmpty()) {
+                    continue;
+                }
+
+                Book book = bookOpt.get();
+                int stock = safeStock(book.getStock());
+                if (stock <= 0) {
+                    continue;
+                }
+
+                int quantity = Math.min(Math.max(Optional.ofNullable(snapshotItem.getQuantity()).orElse(1), 1), stock);
+                normalizedItems.add(new Item(book.getId(), book.getTitle(), book.getPrice(), quantity));
+            }
+
+            loadedCart.setCartItems(normalizedItems);
+            persistCartToUser(user, loadedCart);
+            return loadedCart;
+        });
+    }
+
+    private void persistCartToCurrentUser(Cart cart) {
+        resolveCurrentUser().ifPresent(user -> persistCartToUser(user, cart));
+    }
+
+    private void persistCartToUser(User user, Cart cart) {
+        if (user == null) {
+            return;
+        }
+
+        List<Item> cartItems = cart == null ? List.of() : cart.getCartItems();
+        cartItemSnapshotRepository.deleteAllByUserId(user.getId());
+        cartItemSnapshotRepository.flush();
+
+        Map<Long, Integer> quantityByBookId = new LinkedHashMap<>();
+        for (Item item : cartItems) {
+            if (item == null || item.getBookId() == null || item.getQuantity() <= 0) {
+                continue;
+            }
+            quantityByBookId.merge(item.getBookId(), item.getQuantity(), Integer::sum);
+        }
+
+        List<CartItemSnapshot> snapshots = quantityByBookId.entrySet().stream()
+                .map(entry -> bookRepository.findById(entry.getKey())
+                        .map(book -> CartItemSnapshot.builder()
+                                .user(user)
+                                .book(book)
+                                .quantity(entry.getValue())
+                                .build())
+                        .orElse(null))
+                .filter(snapshot -> snapshot != null)
+                .toList();
+
+        if (!snapshots.isEmpty()) {
+            cartItemSnapshotRepository.saveAll(snapshots);
+        }
+    }
+
+    private Optional<User> resolveCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return Optional.empty();
+        }
+
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof User user && user.getUsername() != null) {
+            return userRepository.findByUsername(user.getUsername());
+        }
+
+        if (principal instanceof org.springframework.security.core.userdetails.UserDetails userDetails) {
+            return userRepository.findByUsername(userDetails.getUsername());
+        }
+
+        if (principal instanceof String principalName && !"anonymousUser".equalsIgnoreCase(principalName)) {
+            return userRepository.findByUsername(principalName);
+        }
+
+        return Optional.empty();
     }
 }

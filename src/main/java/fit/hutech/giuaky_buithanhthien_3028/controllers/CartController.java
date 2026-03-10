@@ -19,6 +19,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,9 +35,19 @@ public class CartController {
 
     @GetMapping
     public String showCart(HttpSession session, @NotNull Model model) {
-        model.addAttribute("cart", cartService.getCart(session));
-        model.addAttribute("totalPrice", cartService.getSumPrice(session));
-        model.addAttribute("totalQuantity", cartService.getSumQuantity(session));
+        var cart = cartService.getCart(session);
+        int totalQuantity = cart.getCartItems().stream()
+                .mapToInt(item -> item.getQuantity())
+                .sum();
+        double totalPrice = BigDecimal.valueOf(cart.getCartItems().stream()
+                        .mapToDouble(item -> item.getPrice() * item.getQuantity())
+                        .sum())
+                .setScale(0, RoundingMode.HALF_UP)
+                .doubleValue();
+
+        model.addAttribute("cart", cart);
+        model.addAttribute("totalPrice", totalPrice);
+        model.addAttribute("totalQuantity", totalQuantity);
         return "book/cart";
     }
 
@@ -43,6 +55,7 @@ public class CartController {
     public String removeFromCart(HttpSession session, @PathVariable Long id) {
         var cart = cartService.getCart(session);
         cart.removeItems(id);
+        cartService.updateCart(session, cart);
         return "redirect:/cart";
     }
 

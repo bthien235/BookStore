@@ -25,6 +25,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @Service
 public class GhnLocationService {
+    private static final int GHN_CONNECT_TIMEOUT_MS = 1500;
+    private static final int GHN_READ_TIMEOUT_MS = 2500;
+
     @Value("${ghn.token:}")
     private String ghnToken;
 
@@ -59,9 +62,16 @@ public class GhnLocationService {
     private final ConcurrentMap<Integer, List<District>> districtCache = new ConcurrentHashMap<>();
     private final ConcurrentMap<Integer, List<Ward>> wardCache = new ConcurrentHashMap<>();
 
-    private final RestClient restClient = RestClient.builder()
-            .requestFactory(new SimpleClientHttpRequestFactory())
-            .build();
+    private final RestClient restClient;
+
+    public GhnLocationService() {
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(GHN_CONNECT_TIMEOUT_MS);
+        requestFactory.setReadTimeout(GHN_READ_TIMEOUT_MS);
+        this.restClient = RestClient.builder()
+                .requestFactory(requestFactory)
+                .build();
+    }
 
     public List<Province> getProvinces() {
         List<Province> cached = provinceCache.get();
