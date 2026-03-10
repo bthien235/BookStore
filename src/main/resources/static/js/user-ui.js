@@ -125,36 +125,49 @@
         const endX = targetRect.left + targetRect.width / 2;
         const endY = targetRect.top + targetRect.height / 2;
 
-        const dot = document.createElement("div");
-        dot.className = "cart-fly-dot";
-        dot.style.left = startX + "px";
-        dot.style.top = startY + "px";
-        document.body.appendChild(dot);
+        const flyer = sourceElement.cloneNode(true);
+        flyer.classList.add("cart-fly-item");
+        flyer.style.left = sourceRect.left + "px";
+        flyer.style.top = sourceRect.top + "px";
+        flyer.style.width = sourceRect.width + "px";
+        flyer.style.height = sourceRect.height + "px";
+        document.body.appendChild(flyer);
 
         requestAnimationFrame(function () {
-            dot.style.transform = "translate(" + (endX - startX) + "px," + (endY - startY) + "px) scale(0.25)";
-            dot.style.opacity = "0.2";
+            flyer.style.transform = "translate(0px,0px) scale(0.86)";
+            flyer.style.opacity = "0.95";
         });
 
         setTimeout(function () {
-            dot.remove();
-        }, 980);
+            flyer.style.transition = "transform 780ms cubic-bezier(0.2, 0.75, 0.2, 1), opacity 780ms ease";
+            flyer.style.transform = "translate(" + (endX - startX) + "px," + (endY - startY) + "px) scale(0.18)";
+            flyer.style.opacity = "0.12";
+        }, 160);
+
+        setTimeout(function () {
+            flyer.remove();
+        }, 1050);
     }
 
     function resolveCartFlySource(form, submitButton) {
+        if (!(form instanceof Element)) {
+            return submitButton instanceof Element ? submitButton : null;
+        }
+
+        const cardImage = form.closest(".book-card, .shop-card, .card")?.querySelector("img");
+        if (cardImage instanceof Element) {
+            return cardImage;
+        }
+
+        const detailImage = form.closest(".row, .container, main, body")?.querySelector(".detail-image");
+        if (detailImage instanceof Element) {
+            return detailImage;
+        }
+
         if (submitButton instanceof Element) {
             return submitButton;
         }
-        if (!(form instanceof Element)) {
-            return null;
-        }
-        const card = form.closest(".book-card, .shop-card, .card");
-        if (card) {
-            const image = card.querySelector("img");
-            if (image) {
-                return image;
-            }
-        }
+
         return form;
     }
 
