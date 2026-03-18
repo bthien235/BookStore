@@ -1,78 +1,80 @@
-# Bookstore Web Application
+# BookStore Web Application
 
-A full-stack bookstore web application built with Spring Boot, Thymeleaf, Spring Security, and MySQL. The project includes a customer-facing shopping flow, an admin management area, voucher support, shipping fee calculation, and MoMo payment integration.
+[English README](README.en.md)
 
-## Overview
+Ứng dụng web bán sách full-stack được xây dựng bằng Spring Boot, Thymeleaf, Spring Security và MySQL. Dự án bao gồm luồng mua hàng cho người dùng, khu vực quản trị, voucher giảm giá, tính phí vận chuyển và tích hợp thanh toán MoMo.
 
-This project was developed as a Java web application for managing and selling books online. It supports both customer and administrator workflows:
+## Tổng quan
 
-- Customers can browse books, search and filter the catalog, manage a cart, checkout, place orders, manage addresses, and update account settings.
-- Administrators can manage books, categories, orders, vouchers, and dashboard analytics.
+Đây là dự án Java Web dùng để quản lý và bán sách online, hỗ trợ đồng thời hai nhóm người dùng:
 
-## Key Features
+- Người dùng có thể xem sách, tìm kiếm và lọc sản phẩm, quản lý giỏ hàng, đặt hàng, quản lý địa chỉ và cập nhật thông tin tài khoản.
+- Quản trị viên có thể quản lý sách, danh mục, đơn hàng, voucher và theo dõi thống kê dashboard.
 
-### Customer Features
+## Tính năng chính
 
-- User registration and login
-- JWT-based login flow with token stored in cookie
-- Google OAuth2 login
-- Forgot password and reset password via email
-- Account settings:
-  - Update phone number
-  - Change password
-  - Change email with OTP verification
-- Browse books with:
-  - Search
-  - Category filtering
-  - Price filtering
-  - Stock-state filtering
-  - Sorting
-- Book detail page with related books
-- Search suggestions on landing and catalog pages
-- Shopping cart management
-- Buy-now flow from product list and detail page
-- Checkout with:
-  - Shipping address selection
-  - Voucher code application
-  - Shipping fee calculation
-  - Cash on delivery
-  - MoMo payment
-- Order history and order detail
-- User-side order cancellation
+### Người dùng
 
-### Admin Features
+- Đăng ký và đăng nhập
+- Đăng nhập JWT với token lưu trong cookie
+- Đăng nhập Google OAuth2
+- Quên mật khẩu và đặt lại mật khẩu qua email
+- Quản lý tài khoản:
+  - Cập nhật số điện thoại
+  - Đổi mật khẩu
+  - Đổi email bằng OTP xác thực
+- Duyệt danh sách sách với:
+  - Tìm kiếm
+  - Lọc theo danh mục
+  - Lọc theo giá
+  - Lọc theo trạng thái tồn kho
+  - Sắp xếp
+- Trang chi tiết sách và sách liên quan
+- Gợi ý tìm kiếm ở landing page và trang danh sách
+- Quản lý giỏ hàng
+- Mua ngay từ danh sách hoặc trang chi tiết
+- Thanh toán với:
+  - Chọn địa chỉ nhận hàng
+  - Áp mã voucher
+  - Tính phí vận chuyển
+  - Thanh toán khi nhận hàng
+  - Thanh toán qua MoMo
+- Xem lịch sử đơn hàng và chi tiết đơn hàng
+- Người dùng có thể hủy đơn theo điều kiện nghiệp vụ
 
-- Admin dashboard with:
-  - Revenue metrics
-  - Order metrics
-  - Top-selling books
-  - Top customers
-  - Date-range filtering
-- Book management:
-  - Create, update, soft delete
-  - Upload cover image or use image URL
-- Category management
-- Order management with status transitions:
+### Quản trị viên
+
+- Dashboard thống kê:
+  - Doanh thu
+  - Số lượng đơn hàng
+  - Sách bán chạy
+  - Khách hàng nổi bật
+  - Lọc theo khoảng ngày
+- Quản lý sách:
+  - Thêm, sửa, ẩn mềm
+  - Upload ảnh bìa hoặc dùng URL ảnh
+- Quản lý danh mục
+- Quản lý đơn hàng với các trạng thái:
   - `PENDING`
   - `CONFIRMED`
   - `PROCESSING`
   - `SHIPPING`
   - `DELIVERED`
   - `CANCELED`
-- Voucher management:
-  - Percentage or fixed amount discount
-  - Usage limit
-  - Per-user limit
-  - Active/inactive toggle
-- Admin JSON APIs for dashboard and order listing
+- Quản lý voucher:
+  - Giảm theo phần trăm hoặc số tiền cố định
+  - Giới hạn lượt dùng
+  - Giới hạn theo từng người dùng
+  - Bật/tắt trạng thái hoạt động
+- API JSON cho dashboard và danh sách đơn hàng admin
 
-### Integrations
+### Tích hợp ngoài
 
-- MoMo payment gateway
-- GHN location and shipping fee API
-- SMTP email sending for password reset and OTP flows
+- Cổng thanh toán MoMo
+- GHN API cho địa chỉ và phí vận chuyển
+- SMTP để gửi email quên mật khẩu và OTP
 
-## Tech Stack
+## Công nghệ sử dụng
 
 - Java 25
 - Spring Boot 4.0.3
@@ -88,51 +90,50 @@ This project was developed as a Java web application for managing and selling bo
 - Bootstrap
 - jQuery
 
-## Project Structure
+## Cấu trúc dự án
 
 ```text
-src/main/java/.../controllers   MVC and API controllers
-src/main/java/.../services      Business logic
-src/main/java/.../entities      JPA entities
-src/main/java/.../repositories  Data access layer
-src/main/java/.../utils         Security and infrastructure helpers
-src/main/resources/templates    Thymeleaf views
-src/main/resources/static       CSS, JS, images, client assets
+src/main/java/.../controllers   Controller MVC và API
+src/main/java/.../services      Xử lý nghiệp vụ
+src/main/java/.../entities      Entity JPA
+src/main/java/.../repositories  Tầng truy cập dữ liệu
+src/main/java/.../utils         Bảo mật và tiện ích hạ tầng
+src/main/resources/templates    Giao diện Thymeleaf
+src/main/resources/static       CSS, JS và tài nguyên tĩnh
 src/main/resources/application.yml
-src/main/resources/data.sql     Optional manual sample data script
-docs-api/GHN-API               Local notes for GHN API usage
-uploads/                       Runtime uploaded book images
+src/main/resources/data.sql     Script dữ liệu mẫu chạy thủ công
+uploads/                       Ảnh upload runtime
 ```
 
-## Main Modules
+## Các module chính
 
-- Authentication and user account management
-- Book catalog and product detail
-- Cart and checkout
-- Address management
-- Order lifecycle management
-- Voucher and discount engine
-- Admin dashboard analytics
-- Payment and shipping integrations
+- Xác thực và quản lý tài khoản người dùng
+- Danh mục sách và trang chi tiết sản phẩm
+- Giỏ hàng và checkout
+- Quản lý địa chỉ nhận hàng
+- Quản lý vòng đời đơn hàng
+- Engine voucher và giảm giá
+- Dashboard thống kê quản trị
+- Tích hợp thanh toán và vận chuyển
 
-## Prerequisites
+## Yêu cầu môi trường
 
-Before running the project, make sure you have:
+Trước khi chạy dự án, cần có:
 
 - JDK 25
-- Maven 3.9+ or the included Maven Wrapper
+- Maven 3.9+ hoặc Maven Wrapper đi kèm
 - MySQL 8+
-- A configured SMTP account for sending emails
-- Optional:
+- Một tài khoản SMTP để gửi email
+- Tùy chọn:
   - Google OAuth credentials
-  - MoMo sandbox or production credentials
+  - MoMo sandbox hoặc production credentials
   - GHN API credentials
 
-## Configuration
+## Cấu hình
 
-The application reads configuration from `src/main/resources/application.yml` and optionally from a local `.env` file at the project root.
+Ứng dụng đọc cấu hình từ `src/main/resources/application.yml` và có thể nạp thêm biến môi trường từ file `.env` ở thư mục gốc.
 
-Start by copying `.env.example` to `.env`, then replace the placeholder values with your own credentials:
+Hãy copy `.env.example` thành `.env`, sau đó thay các giá trị mẫu bằng thông tin cấu hình của bạn:
 
 ```env
 # Database
@@ -158,11 +159,11 @@ MAIL_PASSWORD=your_app_password
 MAIL_SMTP_AUTH=true
 MAIL_SMTP_STARTTLS=true
 
-# Google OAuth2 (optional)
+# Google OAuth2
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-# MoMo (optional)
+# MoMo
 MOMO_PARTNER_CODE=
 MOMO_ACCESS_KEY=
 MOMO_SECRET_KEY=
@@ -171,7 +172,7 @@ MOMO_IPN_URL=http://localhost:8080/api/momo/ipn-handler
 MOMO_ENDPOINT=https://payment.momo.vn/v2/gateway/api/
 MOMO_REQUEST_TYPE=captureWallet
 
-# GHN (optional)
+# GHN
 GHN_TOKEN=
 GHN_API_BASE_URL=https://online-gateway.ghn.vn
 GHN_SHOP_ID=
@@ -187,7 +188,7 @@ GHN_DEFAULT_HEIGHT=10
 GHN_WEIGHT_PER_ITEM=300
 GHN_FALLBACK_ON_ERROR=true
 
-# Checkout shipping fallback rules
+# Shipping rules
 CHECKOUT_FREE_SHIPPING_THRESHOLD=500000
 CHECKOUT_DEFAULT_SHIPPING_FEE=35000
 CHECKOUT_MAIN_CITY_SHIPPING_FEE=25000
@@ -197,59 +198,59 @@ CHECKOUT_SAME_PROVINCE_SHIPPING_FEE=25000
 CHECKOUT_OTHER_PROVINCE_SHIPPING_FEE=35000
 ```
 
-## Database Setup
+## Thiết lập cơ sở dữ liệu
 
-1. Create a MySQL database named `bookstore`.
-2. Update your `.env` file with the correct database credentials.
-3. Start the application. Hibernate is configured with:
+1. Tạo database MySQL tên `bookstore`.
+2. Cập nhật thông tin kết nối trong `.env`.
+3. Chạy ứng dụng. Hibernate đang được cấu hình:
 
 ```yaml
 spring.jpa.hibernate.ddl-auto=update
 ```
 
-This will create or update tables automatically based on the entity model.
+Ứng dụng sẽ tự tạo hoặc cập nhật bảng dựa trên entity hiện có.
 
-### Optional Sample Data
+### Dữ liệu mẫu
 
-The repository includes `src/main/resources/data.sql`, but it should be treated as a manual initialization script, not as guaranteed automatic seed data for MySQL.
+Repo có file `src/main/resources/data.sql`, nhưng nên xem đây là script khởi tạo thủ công, không phải seed tự động luôn chạy khi start app.
 
-If you want sample categories, books, roles, and demo users:
+Nếu muốn nạp dữ liệu mẫu:
 
-- Review and adjust `data.sql` before executing it.
-- Run it manually in MySQL after confirming the SQL matches your environment and encoding settings.
+- Kiểm tra lại `data.sql` trước khi chạy
+- Chạy thủ công trong MySQL sau khi xác nhận phù hợp với môi trường và encoding của bạn
 
-Sample accounts included in the script:
+Tài khoản mẫu trong script:
 
 - Admin: `admin` / `admin123`
 - User: `user` / `user123`
 
-## How to Run
+## Cách chạy
 
-### Using Maven Wrapper
+### Dùng Maven Wrapper
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-On Windows:
+Trên Windows:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-### Using Maven
+### Dùng Maven
 
 ```bash
 mvn spring-boot:run
 ```
 
-The application will start at:
+Sau khi chạy, ứng dụng mặc định có tại:
 
 ```text
 http://localhost:8080
 ```
 
-## Important Routes
+## Route quan trọng
 
 ### Public
 
@@ -259,7 +260,7 @@ http://localhost:8080
 - `/forgot-password`
 - `/reset-password`
 
-### User
+### Người dùng
 
 - `/books`
 - `/books/{id}`
@@ -269,7 +270,7 @@ http://localhost:8080
 - `/addresses`
 - `/account/settings`
 
-### Admin
+### Quản trị
 
 - `/admin`
 - `/admin/dashboard`
@@ -278,7 +279,7 @@ http://localhost:8080
 - `/admin/orders`
 - `/admin/vouchers`
 
-### APIs
+### API
 
 - `/auth/token`
 - `/api/v1/books`
@@ -288,64 +289,65 @@ http://localhost:8080
 - `/api/admin/orders`
 - `/api/momo/*`
 
-## Business Logic Highlights
+## Điểm đáng chú ý trong nghiệp vụ
 
-- Soft delete is used for books via the `active` flag.
-- Uploaded book images are stored in a local `uploads` directory and exposed through `/uploads/**`.
-- Voucher usage is validated by:
-  - activation period
-  - minimum order value
-  - total usage limit
-  - per-user usage limit
-- Shipping fees are calculated using GHN when available, with local fallback rules when configured.
-- MoMo payment callbacks update payment status and order status, and can release voucher usage or restore stock when necessary.
-- Order state transitions are restricted by explicit business rules in the service layer.
+- Sách được ẩn mềm bằng cờ `active`
+- Ảnh upload được lưu cục bộ trong thư mục `uploads` và truy cập qua `/uploads/**`
+- Voucher được kiểm tra theo:
+  - thời gian hiệu lực
+  - giá trị đơn tối thiểu
+  - giới hạn tổng lượt dùng
+  - giới hạn theo từng người dùng
+- Phí vận chuyển được tính qua GHN nếu có cấu hình hợp lệ, nếu không sẽ fallback theo rule nội bộ
+- Callback MoMo sẽ cập nhật trạng thái thanh toán, trạng thái đơn hàng, đồng thời xử lý hoàn voucher hoặc hoàn kho khi cần
+- Chuyển trạng thái đơn hàng bị giới hạn bởi rule nghiệp vụ ở tầng service
 
-## Security
+## Bảo mật
 
-- Spring Security with role-based authorization
-- Roles:
+- Spring Security với phân quyền theo vai trò
+- Vai trò:
   - `ADMIN`
   - `USER`
-- JWT authentication filter for protected routes
-- OAuth2 login support for Google accounts
-- Password hashing with BCrypt
+- JWT authentication filter cho route bảo vệ
+- Hỗ trợ đăng nhập Google OAuth2
+- Mật khẩu được mã hóa bằng BCrypt
 
-## Testing
+## Kiểm thử
 
-The project currently contains a minimal Spring Boot context test:
+Dự án hiện có test context cơ bản của Spring Boot:
 
 - `src/test/java/.../GiuakyBuithanhthien3028ApplicationTests.java`
 
-You can run tests with:
+Chạy test bằng:
 
 ```bash
 ./mvnw test
 ```
 
-## Notes
+## Lưu ý khi public repo
 
-- Do not commit real secrets to GitHub. Replace all credentials in `.env` with your own values before publishing.
-- If you upload images through the admin panel, remember that the `uploads` directory is generated at runtime and may need special handling in deployment.
-- Some external features depend on valid third-party credentials:
+- Không commit secret thật lên GitHub
+- Hãy dùng `.env.example` làm file mẫu cấu hình
+- Thư mục `uploads` là dữ liệu runtime, không nên commit
+- Một số tính năng cần credential hợp lệ mới hoạt động:
   - Google login
   - MoMo payment
-  - GHN shipping data and fee calculation
-  - SMTP email delivery
+  - GHN shipping
+  - SMTP email
 
-## Future Improvements
+## Hướng phát triển thêm
 
-- Add more automated tests for services and controllers
-- Add Docker support for easier local setup
-- Add pagination and filtering to more admin modules
-- Add API documentation with Swagger/OpenAPI
-- Improve audit logging and monitoring
-- Add deployment guide for cloud hosting
+- Bổ sung test cho service và controller
+- Thêm Docker để setup nhanh hơn
+- Mở rộng phân trang và lọc cho các module admin khác
+- Bổ sung Swagger/OpenAPI
+- Tăng cường logging và monitoring
+- Viết thêm tài liệu triển khai production
 
-## Author
+## Tác giả
 
-**Bui Thanh Thien**
+**Bùi Thanh Thiên**
 
 ## License
 
-This project currently does not include a license file.
+Hiện tại dự án chưa có file license riêng.
