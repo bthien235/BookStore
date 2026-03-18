@@ -346,7 +346,7 @@ Chạy test bằng:
 
 ## Tác giả
 
-**Bùi Thanh Thiên**
+**Bùi Thành Thiên**
 
 ## License
 
