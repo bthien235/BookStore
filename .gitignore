@@ -23,7 +23,6 @@ release.properties
 dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
-.mvn/wrapper/maven-wrapper.properties
 
 # Eclipse/STS
 .apt_generated
@@ -74,6 +73,9 @@ src/main/resources/application-local.yml
 *.swp
 *.swo
 *~
+
+# Runtime uploads
+/uploads/
 
 # Root level duplicates (already in src/)
 /layout.html
